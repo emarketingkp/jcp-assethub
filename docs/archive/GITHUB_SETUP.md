@@ -1,6 +1,6 @@
 # GitHub repository setup
 
-This records the original import at commit `0f19c8e`. Subsequent application changes are documented in [LOCAL_INPUT_AND_PHOTOS.md](docs/LOCAL_INPUT_AND_PHOTOS.md); the original byte-for-byte preservation statement below applies to that import commit.
+This records the original import at commit `0f19c8e`. Subsequent application changes are documented in [LOCAL_INPUT_AND_PHOTOS.md](../LOCAL_INPUT_AND_PHOTOS.md); the original byte-for-byte preservation statement below applies to that import commit.
 
 ## Imported snapshot
 

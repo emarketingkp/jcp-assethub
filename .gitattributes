@@ -1,0 +1,13 @@
+# Store text with LF line endings in the repo, whatever each computer uses locally.
+* text=auto
+
+# Never convert these.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.wasm binary
+*.pdf binary
+*.zip binary
