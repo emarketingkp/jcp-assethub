@@ -1,0 +1,1039 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AssetHub 2.11 mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Mockup only: made-up data, nothing is saved. Desktop first. */
+:root{
+  --ink:#202530;--ink-2:#3b4252;--muted:#6b7180;--line:#e4e1d8;--line-2:#efece5;
+  --paper:#f7f6f2;--card:#fff;--brand:#fdb813;--brand-soft:#fff4d6;--sel:#fff8e4;
+  --red:#c62828;--red-bg:#fdecea;--amber:#c2610c;--amber-bg:#fdf0e3;--green:#1e7d4f;--green-bg:#e6f4ec;--blue:#2f5fa7;
+  --tap:40px;--r:12px;--r-sm:8px;--shadow:0 1px 2px rgba(32,37,48,.06),0 4px 14px rgba(32,37,48,.05);
+  --head:Poppins,Inter,system-ui,sans-serif;--body:Inter,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--body)}
+h1,h2,h3,.brandname{font-family:var(--head);font-weight:600;margin:0;letter-spacing:-.01em}
+h1{font-size:24px}h2{font-size:18px}h3{font-size:15px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ico.lg{width:22px;height:22px}.ico.sm{width:15px;height:15px}
+.muted{color:var(--muted)}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+/* App rail: pages only */
+.rail{background:var(--ink);color:#e9e7e1;padding:16px 10px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:2px;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px}
+.mark{width:36px;height:36px;border-radius:9px;background:var(--brand);color:var(--ink);display:grid;place-items:center;font:600 14px var(--head)}
+.brandname{font-size:16px;color:#fff}.brand small{display:block;color:#a9adb8;font-size:12px}
+.rail .sec{font-size:12px;color:#8d92a0;padding:14px 10px 6px}
+.nav{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 10px;border:0;border-radius:9px;background:none;color:#d9d7d0;text-align:left;font-weight:500;white-space:nowrap}
+.nav:hover{background:rgba(255,255,255,.06)}
+.nav.on{background:rgba(253,184,19,.14);color:#fff;box-shadow:inset 3px 0 var(--brand)}
+.nav .n{margin-left:auto;font-size:12px;color:#a9adb8}
+/* Top bar: app-wide things only */
+.main{min-width:0;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;height:60px;padding:0 24px;background:rgba(247,246,242,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.search{position:relative;flex:1;max-width:420px}
+.search input{width:100%;height:var(--tap);border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 12px 0 36px}
+.search .ico{position:absolute;left:11px;top:11px;color:var(--muted)}
+.spacer{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:500;background:var(--green-bg);color:var(--green)}
+.pill.saving{background:var(--amber-bg);color:var(--amber)}.pill[hidden]{display:none}
+/* Connection: one chip for online, saving and saved */
+.conn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:13px;font-weight:500;color:var(--ink-2);white-space:nowrap}
+.conn .dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex:none}
+.conn.saving .dot{background:var(--amber);animation:blink 1s infinite}
+.conn.saved{color:var(--green);border-color:#bfe0cb;background:var(--green-bg)}
+.conn.off{color:var(--amber);border-color:#f1cfa9;background:var(--amber-bg)}.conn.off .dot{background:var(--amber)}
+@keyframes blink{50%{opacity:.3}}
+.btn.scan{background:var(--brand);border-color:var(--brand);color:var(--ink);font-weight:600}
+.btn.scan:hover{border-color:var(--ink)}
+.avatar{width:36px;height:36px;border-radius:50%;border:0;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:600;font-size:13px}
+.content{padding:20px 24px 40px;flex:1;min-width:0}
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:var(--tap);padding:0 14px;border-radius:10px;border:1px solid #cfcabd;background:#fff;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--ink-2)}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.sm{min-height:34px;padding:0 10px;font-size:14px}
+.iconbtn{width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:8px;background:none;color:var(--muted)}
+.iconbtn:hover{background:var(--line-2);color:var(--ink)}
+/* Page row: title left; page navigation and the final action top-right */
+.pagerow{display:flex;align-items:center;gap:12px;margin-bottom:14px;min-height:44px}
+.pagerow .title{min-width:0}
+.crumb{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
+.pagerow .acts{margin-left:auto;display:flex;gap:8px;flex:none}
+/* Cards, tags, status */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.tag{display:inline-flex;align-items:center;gap:5px;min-height:24px;padding:0 9px;border-radius:999px;font-size:13px;font-weight:500;background:var(--line-2);color:var(--ink-2);white-space:nowrap}
+.tag.red{background:var(--red-bg);color:var(--red)}.tag.amber{background:var(--amber-bg);color:var(--amber)}.tag.green{background:var(--green-bg);color:var(--green)}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;white-space:nowrap}
+.status::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor}
+.st-ok{color:var(--green)}.st-check{color:var(--amber)}.st-bad{color:var(--red)}.st-idle{color:var(--muted)}
+/* Overview */
+.attn-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:20px}
+.attn-item{display:flex;align-items:center;gap:12px;padding:14px;text-align:left;border:1px solid var(--line);border-radius:var(--r);background:#fff;box-shadow:var(--shadow)}
+.attn-item .dot{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex:none}
+.attn-item b{display:block;font:600 20px var(--head);line-height:1.1}.attn-item span{font-size:13px;color:var(--muted)}
+.attn-item.red .dot{background:var(--red-bg);color:var(--red)}.attn-item.amber .dot{background:var(--amber-bg);color:var(--amber)}
+.attn-item.clear{box-shadow:none;background:transparent;border-style:dashed}
+.attn-item.clear .dot{background:var(--green-bg);color:var(--green)}
+.sites{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.site{padding:16px}
+.site-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.site .totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px}
+.stat{padding:10px;border:0;border-radius:10px;background:var(--paper);text-align:left}
+.stat:hover{background:var(--line-2)}
+.stat b{display:block;font:600 20px var(--head)}.stat span{display:flex;align-items:flex-start;gap:5px;font-size:12px;line-height:1.3;color:var(--muted)}
+.cat{margin-bottom:22px}
+.cat-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.cat-head .btn{margin-left:auto}
+.gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tile{padding:14px;display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);background:#fff;border-radius:var(--r);box-shadow:var(--shadow)}
+.tile.warn{border-color:#f1cfa9;background:#fffaf4}.tile.bad{border-color:#f1b9b4;background:#fff8f7}
+.tile .k{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.tile .v{font:600 24px var(--head);line-height:1.15}
+.tile .sub{font-size:13px;color:var(--muted)}
+.bars{display:grid;gap:5px;margin-top:6px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;font-size:13px}
+.bar i{grid-column:1/-1;height:5px;border-radius:999px;background:var(--line-2);overflow:hidden}
+.bar i b{display:block;height:100%;background:var(--ink-2);border-radius:999px}
+/* Tab page: toolbar, list beside details */
+.toolbar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.toolbar .search{max-width:none;flex:1;min-width:180px}
+.seg{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:#fff;padding:3px;gap:2px;flex:none}
+.seg .lbl{font-size:13px;color:var(--muted);padding:0 6px 0 8px;display:flex;align-items:center;gap:6px}
+.seg button{min-height:32px;padding:0 10px;border:0;border-radius:7px;background:none;font-size:14px;font-weight:500;color:var(--ink-2);white-space:nowrap}
+.seg button.on{background:var(--ink);color:#fff}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;align-items:start}
+.listcard{overflow:hidden}
+.lhead,.lrow{display:grid;grid-template-columns:var(--cols);gap:12px;align-items:center;padding:0 14px}
+.lhead{min-height:40px;border-bottom:1px solid var(--line);background:#fbfaf7}
+.lhead button{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:0;font-size:13px;font-weight:500;color:var(--muted);text-align:left}
+.lhead button.on{color:var(--ink)}
+.lrow{width:100%;min-height:56px;border:0;border-bottom:1px solid var(--line-2);background:#fff;text-align:left;user-select:none}
+.lrow:hover{background:#fbfaf7}
+.lrow.sel{background:var(--sel);box-shadow:inset 3px 0 var(--brand)}
+.lrow .ri{width:34px;height:34px;border-radius:9px;background:var(--paper);display:grid;place-items:center;color:var(--ink-2)}
+.lrow .nm{min-width:0}.lrow .nm b,.lrow .nm span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrow .nm span{font-size:13px;color:var(--muted)}
+.lrow .c{font-size:14px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrow .nm b{font-weight:500}
+.lrow[draggable=true]{cursor:default}
+/* Group headers live inside the one list; click folds, right-click for more */
+.ghead{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 14px;border:0;border-bottom:1px solid var(--line);background:#f3f1ea;text-align:left;font-size:14px;color:var(--ink);user-select:none}
+.ghead:hover{background:#ece9df}
+.ghead>.ico:first-child{color:var(--muted);transform:rotate(90deg);transition:transform .12s}
+.ghead.shut>.ico:first-child{transform:none}
+.ghead .gi{width:26px;height:26px;border-radius:7px;background:var(--brand-soft);display:grid;place-items:center}
+.ghead .gn{color:var(--muted)}
+.ghead .gx{margin-left:auto;display:flex;gap:6px;align-items:center;color:var(--muted);font-size:13px}
+.ghead.over,.listcard .lrow.over{box-shadow:inset 0 0 0 2px var(--brand);background:var(--brand-soft)}
+.listcard.dragging .lrow:not(.sel){opacity:.75}
+.gmore{display:block;width:100%;min-height:38px;padding:0 14px 0 60px;border:0;border-bottom:1px solid var(--line-2);background:#fff;text-align:left;font-size:14px;font-weight:500;color:var(--ink-2)}
+.gmore:hover{background:#fbfaf7;text-decoration:underline}
+.lfoot .hint{font-size:13px}
+.gsel{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 4px 0 10px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:13px;color:var(--muted);flex:none}
+.gsel select{height:32px;border:0;background:none;font:500 14px var(--body);color:var(--ink);padding:0 4px;cursor:pointer}
+.dragghost{position:fixed;top:-100px;left:0;padding:6px 12px;border-radius:8px;background:var(--ink);color:#fff;font-size:14px;font-weight:500}
+/* The side panel shows details, a multi-pick, or the form itself */
+.split.editing{grid-template-columns:minmax(0,1fr) 420px}
+.details .dhead h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.details .pform{padding:4px 0 8px}
+.details .fsec{border:0;border-bottom:1px solid var(--line-2);border-radius:0;box-shadow:none;margin:0;padding:12px 16px}
+.details .f{grid-template-columns:22px minmax(0,1fr);gap:4px 10px;padding:8px 0}
+.details .f>input,.details .f>.radios,.details .f .need{grid-column:2}
+.details .f.follow{margin-left:0;padding-left:10px}
+.details .f.changed .fl::after{content:' · changed';color:var(--amber);font-size:13px}
+.pwarn{display:flex;gap:8px;align-items:center;margin:12px 16px 0;padding:10px 12px;border-radius:10px;background:var(--amber-bg);color:var(--amber);font-size:14px}
+.pwarn .ico{flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:14px}
+.chips button:hover{border-color:var(--ink-2)}
+.prow{display:flex;gap:6px}.prow input{flex:1;min-width:0;height:36px;border:1px solid var(--line);border-radius:8px;padding:0 10px}
+.pop.menu{width:250px}
+.pop button.opt.danger{color:var(--red)}
+.pop .prow{padding:4px 8px 8px}
+
+.lfoot{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 14px;font-size:14px;color:var(--muted)}
+.lfoot .pg{margin-left:auto;display:flex;gap:4px}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.hint{font-size:13px;color:var(--muted);margin:8px 2px 0}
+/* Details beside the list (read-only) */
+.details{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto}
+.dhead{display:flex;align-items:flex-start;gap:12px;padding:16px;border-bottom:1px solid var(--line)}
+.dhead .ri{width:44px;height:44px;border-radius:12px;background:var(--brand-soft);display:grid;place-items:center;flex:none}
+.dhead .acts{margin-left:auto;display:flex;gap:6px}
+.dsec{padding:12px 16px;border-bottom:1px solid var(--line-2)}
+.dsec h3{font-size:13px;font-family:var(--body);font-weight:500;color:var(--muted);margin:0 0 6px}
+.kv{display:grid;grid-template-columns:20px 128px minmax(0,1fr);gap:4px 10px;align-items:start;padding:5px 0;font-size:14px}
+.kv .ico{color:var(--muted);margin-top:1px}.kv .k{color:var(--muted)}.kv .v{min-width:0;overflow-wrap:anywhere}
+.kv .v.empty{color:#b4b0a6;padding:0;text-align:left}
+/* Edit popup, in place */
+.scrim{position:fixed;inset:0;background:rgba(32,37,48,.38);z-index:40;display:grid;place-items:center;padding:24px}
+.dialog{width:min(720px,100%);max-height:calc(100vh - 48px);display:flex;flex-direction:column;background:var(--paper);border-radius:16px;box-shadow:0 24px 60px rgba(32,37,48,.3);overflow:hidden}
+.dialog.sm{width:min(460px,100%)}
+.dlg-head{display:flex;align-items:center;gap:12px;padding:14px 16px;background:#fff;border-bottom:1px solid var(--line)}
+.dlg-head .acts{margin-left:auto;display:flex;gap:8px}
+.dlg-body{overflow:auto;padding:16px}
+.fsec{padding:14px 16px;margin-bottom:12px}
+.fsec>h3{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.fsec>h3 small{margin-left:auto;font:400 13px var(--body);color:var(--muted)}
+.f{display:grid;grid-template-columns:22px 150px minmax(0,1fr);gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line-2)}
+.f:first-of-type{border-top:0}
+.f>.ico{color:var(--muted)}
+.f .fl{font-size:14px;color:var(--ink-2)}.f .fl .req{color:var(--red)}
+.f input{width:100%;height:38px;border:1px solid var(--line);border-radius:var(--r-sm);background:#fff;padding:0 10px}
+.f input:focus{outline:2px solid rgba(32,37,48,.2);border-color:var(--ink-2)}
+.radios{display:flex;flex-wrap:wrap;gap:6px}
+.radios label{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:14px;cursor:pointer}
+.radios input{position:absolute;opacity:0;pointer-events:none;width:0;height:0}
+.radios label:has(input:checked){border-color:var(--ink);background:var(--ink);color:#fff}
+.radios label:has(input:focus-visible){outline:2px solid var(--brand)}
+.f.follow{margin-left:22px;padding-left:12px;border-left:2px solid var(--brand)}
+/* Customise mode */
+.cz .f{grid-template-columns:18px 22px 150px minmax(0,1fr) auto;background:#fff}
+.cz .f.follow{margin-left:0;padding-left:0;border-left:0}
+.cz .f.hiddenf{opacity:.45}
+.grip{color:var(--muted);cursor:grab}
+.cz-ctl{display:flex;align-items:center;gap:2px}
+.cz-ctl .iconbtn.on{color:var(--ink);background:var(--line-2)}
+.cz-label{display:inline-block;min-width:40px;min-height:24px;padding:2px 4px;margin:-1px -4px;border-radius:4px;outline:1px dashed #cfcabd;color:var(--ink);font-weight:500}
+.cz-label:focus{outline:2px solid var(--brand);background:var(--brand-soft)}
+.inh{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.reqbtn{height:28px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:12px;color:var(--muted)}
+.reqbtn[disabled],.cz-ctl .iconbtn[disabled]{opacity:.4;cursor:default}
+.reqbtn.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.addfield{display:flex;align-items:center;gap:8px;width:100%;min-height:38px;margin-top:6px;padding:0 10px;border:1px dashed #cfcabd;border-radius:var(--r-sm);background:none;color:var(--muted);font-weight:500}
+.cz-banner{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--brand-soft);border-bottom:1px solid #f3dc9b;font-size:14px}
+.f.dragging{opacity:.4}.f.over{box-shadow:inset 0 2px 0 var(--brand)}
+/* Summary popup */
+.changes{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.changes li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;padding:8px 10px;border-radius:8px;background:#fff;font-size:14px}
+.changes del{color:var(--muted)}
+/* Popover */
+.pop{position:fixed;z-index:70;width:300px;max-height:60vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px rgba(32,37,48,.2);padding:8px}
+.pop h4{margin:6px 8px;font:600 13px var(--body);color:var(--muted)}
+.pop button.opt{display:flex;align-items:center;gap:10px;width:100%;min-height:38px;padding:0 8px;border:0;border-radius:8px;background:none;text-align:left}
+.pop button.opt:hover{background:var(--paper)}
+.pop button.opt small{margin-left:auto;color:var(--muted)}
+.pop .newf{display:grid;gap:6px;padding:8px;border-top:1px solid var(--line-2);margin-top:6px}
+.pop .newf input{height:36px;border:1px solid var(--line);border-radius:8px;padding:0 8px}
+.icongrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:4px}
+/* Toasts: bottom-left, never over the dialog's actions */
+.toasts{position:fixed;left:236px;bottom:20px;z-index:90;display:grid;gap:8px}
+.toast{display:flex;align-items:center;gap:12px;min-width:280px;padding:10px 12px 10px 14px;border-radius:12px;background:var(--ink);color:#fff;box-shadow:0 10px 30px rgba(32,37,48,.3);font-size:14px}
+.toast button{margin-left:auto;border:0;background:none;color:var(--brand);font-weight:600}
+/* Settings */
+.settings{display:grid;grid-template-columns:220px minmax(0,1fr);gap:14px;align-items:start}
+.srail{padding:8px;position:sticky;top:76px}
+.srail button{display:flex;align-items:center;gap:8px;width:100%;min-height:38px;padding:0 10px;border:0;border-radius:8px;background:none;text-align:left;font-weight:500;color:var(--ink-2)}
+.srail button.on{background:var(--paper);color:var(--ink);box-shadow:inset 3px 0 var(--brand)}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-weight:500;color:var(--muted);font-size:13px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.tbl td{padding:9px 12px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+.tbl .c{text-align:center}
+.cbox{width:18px;height:18px;accent-color:var(--ink)}
+.sbody{padding:16px}
+/* Customise fields page: separate from editing an asset */
+.czpage{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px;align-items:start}
+.czrail{padding:8px;position:sticky;top:76px}
+.czrail h4{margin:6px 8px 4px;font:500 13px var(--body);color:var(--muted)}
+.czrail button.ty{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:0 10px;border:0;border-radius:8px;background:none;text-align:left;font-weight:500;color:var(--ink-2)}
+.czrail button.ty small{margin-left:auto;font-weight:400;color:var(--muted)}
+.czrail button.ty.on{background:var(--paper);color:var(--ink);box-shadow:inset 3px 0 var(--brand)}
+.czrail .addfield{margin-top:8px}
+.czform .fsec{background:#fff}
+.czform .f input,.czform .f .radios{pointer-events:none}
+.czform .f input{background:#fbfaf7}
+.czstatus{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin:-6px 0 14px}
+.czstatus b{color:var(--ink-2);font-weight:500}
+.f.missing .fl{color:var(--red)}.f.missing input{border-color:var(--red)}
+.f .need{grid-column:3;font-size:13px;color:var(--red);margin-top:-4px}
+/* Add field: the whole library at once */
+.dialog.wide{width:min(1120px,100%)}
+.addf{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px;align-items:start}
+.libcols{columns:4 170px;column-gap:14px}
+.libcols h4{margin:2px 6px 4px;font:500 13px var(--body);color:var(--muted);break-after:avoid}
+.libcols h4:not(:first-child){margin-top:10px}
+.lib{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;padding:0 8px;border:1px solid transparent;border-radius:8px;background:none;text-align:left;font-size:14px;break-inside:avoid}
+.lib:hover{background:#fff;border-color:var(--line)}
+.lib .ico{color:var(--muted)}
+.lib.on{background:var(--brand-soft);border-color:var(--brand);color:var(--ink)}
+.lib.on .ico{color:var(--ink)}
+.lib[disabled]{opacity:.45;cursor:default}.lib[disabled]:hover{background:none;border-color:transparent}
+.lib .lt{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn[disabled]{opacity:.45;cursor:default}.btn[disabled]:hover{border-color:#cfcabd}.btn.primary[disabled]:hover{border-color:var(--ink)}
+.newcard{padding:14px;display:grid;gap:8px}
+.newcard input[type=text]{height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px}
+.newcard .radios label{min-height:30px;font-size:13px;padding:0 8px}
+.dlg-tools{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line)}
+.dlg-tools .search{max-width:none;flex:1}
+/* Scan */
+.cam{position:relative;height:250px;border-radius:12px;background:#1d2129;display:grid;place-items:center;color:#c9ccd4;text-align:center;font-size:14px}
+.cam::before{content:'';position:absolute;inset:40px 90px;border:2px dashed rgba(253,184,19,.8);border-radius:10px}
+.scanrow{display:flex;gap:8px;margin-top:12px}
+.scanrow input{flex:1;height:var(--tap);border:1px solid var(--line);border-radius:10px;padding:0 12px;background:#fff}
+.scanmsg{margin-top:10px;font-size:14px}
+/* Narrow desktop (~800px): icon rail, details overlay the list's right side */
+@media(max-width:1100px){
+  .app{grid-template-columns:64px minmax(0,1fr)}
+  .rail{padding:12px 8px}.rail .brand div:last-child,.rail .sec,.nav .t,.nav .n{display:none}
+  .brand{padding:4px 6px 14px}.nav{justify-content:center;padding:0}
+  .toasts{left:80px}
+  .gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .split{grid-template-columns:minmax(0,1fr)}
+  .split.editing{grid-template-columns:minmax(0,1fr)}
+  .lfoot .hint{display:none}
+  .split.has .details{position:fixed;top:128px;right:0;bottom:0;width:min(420px,calc(100vw - 64px));max-height:none;z-index:30;border-radius:0;box-shadow:-16px 0 40px rgba(32,37,48,.16)}
+  .split:not(.has) .details{display:none}
+  .top{padding:0 16px}.content{padding:16px}
+  .seg .lbl .t{display:none}
+  .seg button{padding:0 7px;font-size:13px}.toolbar{gap:6px}.toolbar .search{min-width:120px}
+  .czpage{grid-template-columns:180px minmax(0,1fr)}
+  .czrail button.ty small{display:none}.czrail button.ty span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cz .f{grid-template-columns:16px 20px 118px minmax(0,1fr) auto;gap:8px}
+  .addf{grid-template-columns:minmax(0,1fr)}
+  .conn .long{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail" id="rail"></aside>
+  <main class="main">
+    <header class="top">
+      <div class="search"><svg class="ico"><use href="#i-search"/></svg><input aria-label="Search everything" placeholder="Search everything: name, serial, phone no., holder…"></div>
+      <button class="btn scan" id="scanBtn" title="Scan a barcode, serial label or SIM card"><svg class="ico"><use href="#i-scan"/></svg>Scan</button>
+      <div class="spacer"></div>
+      <button class="conn" id="conn" title="Connection and saving"><span class="dot"></span><span class="t" aria-live="polite">Online</span></button>
+      <button class="avatar" id="avatar" title="Signed in as Ahmad Fahmi (Admin)">AF</button>
+    </header>
+    <div class="content" id="view"></div>
+  </main>
+</div>
+<div class="toasts" id="toasts"></div>
+<div id="layer"></div>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol>
+  <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></symbol>
+  <symbol id="i-desktop" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></symbol>
+  <symbol id="i-printer" viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+  <symbol id="i-memory" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="1"/><path d="M6 7v10M10 7v10M14 7v10M18 7v10"/></symbol>
+  <symbol id="i-drive" viewBox="0 0 24 24"><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M5 13 8 4h8l3 9M7 16.5h.01M11 16.5h.01"/></symbol>
+  <symbol id="i-network" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4M5 16v-4h14v4"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol>
+  <symbol id="i-smartphone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></symbol>
+  <symbol id="i-sim" viewBox="0 0 24 24"><path d="M7 2h7l5 5v15H7z"/><rect x="9.5" y="11" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.4 1.7-2 3-2s2.4.6 3 2M15 10h3M15 13h3"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+  <symbol id="i-store" viewBox="0 0 24 24"><path d="M4 9 5.5 4h13L20 9"/><path d="M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/><path d="M5 11v9h14v-9M10 20v-5h4v5"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="m3 7 9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/></symbol>
+  <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3z"/><path d="M14.5 6.5 17 4l3 3-2.5 2.5"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.6-5.5 6.5-5.5s5.5 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.6c1.8.7 3 2.5 3.5 5.4"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 21V5l8-2v18M12 8l8 2v11M3 21h18M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/></symbol>
+  <symbol id="i-hash" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14M10 3 8 21M16 3l-2 18"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
+  <symbol id="i-money" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></symbol>
+  <symbol id="i-barcode" viewBox="0 0 24 24"><path d="M4 6v12M7 6v12M11 6v12M14 6v12M17 6v12M20 6v12"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 12h8"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3 3.9M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.6 9.6 0 0 0 4.4-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+  <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="i-sort" viewBox="0 0 24 24"><path d="m8 9 4-4 4 4M8 15l4 4 4-4"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 14 6-6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 10 6 6 6-6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+  <symbol id="i-signal" viewBox="0 0 24 24"><path d="M4 20v-3M9 20v-7M14 20v-11M19 20V4"/></symbol>
+  <symbol id="i-door" viewBox="0 0 24 24"><path d="M5 21V3h11v18M3 21h16M13 12h.01"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 17h14v-5l-2-5H7l-2 5z"/><path d="M5 12h14M7 17v2M17 17v2"/><circle cx="8" cy="14.5" r=".5"/><circle cx="16" cy="14.5" r=".5"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M4 7V5h16v2M9 19h6M12 5v14"/></symbol>
+  <symbol id="i-toggle" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="5"/><circle cx="16" cy="12" r="3"/></symbol>
+  <symbol id="i-choice" viewBox="0 0 24 24"><circle cx="6" cy="8" r="2"/><circle cx="6" cy="16" r="2"/><path d="M11 8h9M11 16h9"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+</svg>
+
+<script>
+/* ---------- Model: tabs → types → fields, one field library ---------- */
+const TODAY=new Date('2026-12-16');
+const K={text:'Text',number:'Number',money:'Money (RM)',date:'Date',choice:'Choice',yesno:'Yes / No',person:'Person',phone:'Phone number',link:'Link to asset',url:'Web address'};
+const KICON={text:'text',number:'hash',money:'money',date:'calendar',choice:'choice',yesno:'toggle',person:'user',phone:'phone',link:'link',url:'globe'};
+const LIB={
+  name:{label:'Name',icon:'tag',kind:'text'}, site:{label:'Site',icon:'building',kind:'choice',options:['JC Print','KitaPrint']},
+  area:{label:'Area',icon:'pin',kind:'text',remember:true}, status:{label:'Status',icon:'signal',kind:'choice',options:['In use','Spare','Repair','Missing','Retired']},
+  holder:{label:'Holder',icon:'user',kind:'person',remember:true},
+  brand:{label:'Brand',icon:'tag',kind:'text',remember:true}, model:{label:'Model',icon:'tag',kind:'text',remember:true}, serial:{label:'Serial number',icon:'barcode',kind:'text'},
+  purchase:{label:'Purchase date',icon:'calendar',kind:'date'}, price:{label:'Price',icon:'money',kind:'money'}, supplier:{label:'Supplier',icon:'store',kind:'text',remember:true},
+  warranty:{label:'Warranty expiry',icon:'shield',kind:'date'}, main:{label:'Main device',icon:'link',kind:'link'},
+  cpu:{label:'Processor',icon:'cpu',kind:'text',remember:true}, ram:{label:'Memory (RAM)',icon:'memory',kind:'text',remember:true}, storage:{label:'Storage',icon:'drive',kind:'text',remember:true},
+  os:{label:'Operating system',icon:'desktop',kind:'text',remember:true}, hostname:{label:'Hostname',icon:'network',kind:'text'}, ip:{label:'IP address',icon:'network',kind:'text'},
+  conn:{label:'Connection',icon:'network',kind:'choice',options:['USB','Network','Wi-Fi']}, toner:{label:'Toner / ink',icon:'printer',kind:'text',remember:true},
+  power:{label:'Power rating',icon:'signal',kind:'text'}, service:{label:'Last service',icon:'tool',kind:'date'},
+  number:{label:'Phone number',icon:'phone',kind:'phone'}, telco:{label:'Telco',icon:'signal',kind:'choice',options:['Maxis','CelcomDigi','U Mobile','Unifi Mobile']},
+  plan:{label:'Plan',icon:'sim',kind:'choice',options:['Prepaid','Postpaid']}, planname:{label:'Plan name',icon:'tag',kind:'text',remember:true},
+  bill:{label:'Monthly bill',icon:'money',kind:'money'}, billday:{label:'Bill due day',icon:'calendar',kind:'number'},
+  account:{label:'Account number',icon:'hash',kind:'text'}, acctname:{label:'Account holder name',icon:'user',kind:'person',remember:true},
+  contract:{label:'Contract end',icon:'calendar',kind:'date'}, imei:{label:'IMEI',icon:'barcode',kind:'text'}, line:{label:'Line in use',icon:'link',kind:'link'},
+  keytag:{label:'Tag number',icon:'hash',kind:'text'}, opens:{label:'Opens',icon:'door',kind:'text',remember:true}, copies:{label:'Copies',icon:'layers',kind:'number'},
+  issued:{label:'Date issued',icon:'calendar',kind:'date'}, returned:{label:'Date returned',icon:'calendar',kind:'date'},
+  service_name:{label:'Service',icon:'globe',kind:'text',remember:true}, url:{label:'Site address',icon:'globe',kind:'url'}, username:{label:'Username',icon:'user',kind:'text'},
+  pwloc:{label:'Password kept in',icon:'lock',kind:'choice',options:['Bitwarden','Owner only','Office safe']}, twofa:{label:'Two-step login',icon:'shield',kind:'choice',options:['None','SMS','Authenticator app','Email']},
+  twofaline:{label:'Two-step phone line',icon:'link',kind:'link'}, renewal:{label:'Renewal date',icon:'calendar',kind:'date'}, cost:{label:'Renewal cost',icon:'money',kind:'money'},
+  unit:{label:'Unit',icon:'tag',kind:'choice',options:['piece','box','ream','pack']},
+  stock:{label:'In stock',icon:'layers',kind:'number'}, reorder:{label:'Reorder level',icon:'alert',kind:'number'}, store:{label:'Storage place',icon:'pin',kind:'text',remember:true}, unitcost:{label:'Unit cost',icon:'money',kind:'money'}
+};
+const BASE=['name','site','area','status','holder'];
+let SCHEMA={tabs:[
+  {key:'devices',label:'Devices',icon:'laptop',fields:['brand','model','serial','purchase','price','supplier','warranty','main'],groups:['type','holder','site','status','model'],types:[
+    {key:'laptop',label:'Laptop',icon:'laptop',fields:['cpu','ram','storage','os','hostname']},
+    {key:'desktop',label:'Desktop',icon:'desktop',fields:['cpu','ram','storage','os','hostname','ip']},
+    {key:'monitor',label:'Monitor',icon:'desktop',fields:[]},
+    {key:'printer',label:'Printer / MFP',icon:'printer',fields:['conn','ip','toner']},
+    {key:'network',label:'Network gear',icon:'network',fields:['ip']},
+    {key:'camera',label:'Camera',icon:'camera',fields:[]},
+    {key:'machine',label:'Machine',icon:'tool',fields:['power','service']}]},
+  {key:'mobile',label:'Mobile',icon:'smartphone',fields:[],groups:['type','plan','holder','telco','site'],types:[
+    {key:'line',label:'Phone line',icon:'sim',fields:['number','telco','plan','planname','bill','billday','account','acctname','contract'],followups:{bill:{plan:'Postpaid'},billday:{plan:'Postpaid'},contract:{plan:'Postpaid'}}},
+    {key:'handset',label:'Handset',icon:'smartphone',fields:['brand','model','imei','line']},
+    {key:'tablet',label:'Tablet',icon:'smartphone',fields:['brand','model','imei']}]},
+  {key:'keys',label:'Access keys',icon:'key',fields:['keytag','opens','copies','issued','returned'],groups:['opens','holder','type','site','status'],types:[
+    {key:'door',label:'Door key',icon:'door',fields:[]},{key:'card',label:'Access card',icon:'card',fields:[]},
+    {key:'cabinet',label:'Cabinet key',icon:'lock',fields:[]},{key:'vehicle',label:'Vehicle key',icon:'car',fields:[]}],labels:{holder:'Issued to'}},
+  {key:'accounts',label:'Accounts',icon:'globe',fields:['service_name','url','username','pwloc','twofa','twofaline','renewal','cost'],groups:['type','holder','pwloc','site'],types:[
+    {key:'website',label:'Website',icon:'globe',fields:[]},{key:'email',label:'Email',icon:'mail',fields:[]},
+    {key:'market',label:'Marketplace store',icon:'store',fields:[]},{key:'social',label:'Social media',icon:'users',fields:[]},{key:'wifi',label:'Wi-Fi',icon:'wifi',fields:[]}],labels:{holder:'Owner'},followups:{twofaline:{twofa:'SMS'}}},
+  {key:'supplies',label:'Stationery & supplies',icon:'box',fields:['unit','stock','reorder','store','unitcost','supplier'],groups:['type','store','site'],types:[
+    {key:'stationery',label:'Stationery',icon:'pen',fields:[]},{key:'consumable',label:'Printer consumables',icon:'printer',fields:[]},{key:'tools',label:'Tools',icon:'tool',fields:[]}]}
+]};
+let STATE={};
+const REC=[
+  ['devices','laptop','ThinkPad T14','JC Print','Accounts','In use','Aina',{brand:'Lenovo',model:'ThinkPad T14',serial:'PF3K9A1',cpu:'Core i5-1235U',ram:'16 GB',os:'Windows 11',warranty:'2027-02-10'}],
+  ['devices','laptop','HP ProBook 440','JC Print','Sales','In use','Hafiz',{brand:'HP',model:'ProBook 440 G9',serial:'5CD2381',ram:'8 GB',warranty:'2026-12-28'}],
+  ['devices','laptop','MacBook Air','KitaPrint','Design','In use','Mei Ling',{brand:'Apple',model:'MacBook Air M2',warranty:'2027-06-01'}],
+  ['devices','laptop','Dell Latitude 3420','JC Print','Store','Spare','',{brand:'Dell',model:'Latitude 3420'}],
+  ['devices','desktop','Finance PC','JC Print','Accounts','In use','Ravi',{brand:'HP',model:'EliteDesk 800 G6',cpu:'Core i7-10700'}],
+  ['devices','desktop','Production PC 1','KitaPrint','Production','In use','Production team',{brand:'Dell',model:'OptiPlex 7090',warranty:'2027-01-20'}],
+  ['devices','desktop','Production PC 2','KitaPrint','Production','Repair','Production team',{brand:'Dell',model:'OptiPlex 7090'}],
+  ['devices','monitor','Dell 24" (Ravi)','JC Print','Accounts','In use','Ravi',{brand:'Dell',model:'P2422H'}],
+  ['devices','monitor','Dell 24" (Hafiz)','JC Print','Sales','In use','Hafiz',{brand:'Dell',model:'P2422H'}],
+  ['devices','monitor','Dell 24" (Mei Ling)','KitaPrint','Design','In use','Mei Ling',{brand:'Dell',model:'P2422H'}],
+  ['devices','printer','Ricoh IM C3000','JC Print','Front desk','In use','',{brand:'Ricoh',model:'IM C3000',conn:'Network'}],
+  ['devices','printer','Epson L15160','KitaPrint','Production','Repair','',{brand:'Epson',model:'L15160'}],
+  ['devices','printer','Zebra ZD421','KitaPrint','Warehouse','In use','Packing team',{brand:'Zebra',model:'ZD421',conn:'USB'}],
+  ['devices','network','Main router','JC Print','Server room','In use','',{brand:'TP-Link',model:'ER605'}],
+  ['devices','camera','CCTV NVR','KitaPrint','Warehouse','In use','',{brand:'Hikvision'}],
+  ['devices','machine','DTF A3 printer','KitaPrint','DTF','In use','Production team',{brand:'Procolored',model:'L1800 A3',service:'2026-11-02'}],
+  ['devices','machine','Laser engraver','KitaPrint','Engrave','Missing','',{brand:'xTool'}],
+  ['mobile','line','Sales line 1','JC Print','Sales','In use','Hafiz',{number:'012-606 3832',telco:'Maxis',plan:'Postpaid',planname:'Business 98',bill:'98',billday:'12',acctname:'JC Print & Office Sdn Bhd',contract:'2027-03-01'}],
+  ['mobile','line','Sales line 2','JC Print','Sales','In use','Aina',{number:'017-220 1184',telco:'CelcomDigi',plan:'Postpaid',planname:'Biz 68',bill:'68',billday:'5',acctname:'JC Print & Office Sdn Bhd',contract:'2027-01-05'}],
+  ['mobile','line','WhatsApp orders','KitaPrint','Front desk','In use','Mei Ling',{number:'011-5123 7720',telco:'Maxis',plan:'Postpaid',planname:'Business 98',bill:'98',billday:'12',acctname:'KitaPrint Enterprise'}],
+  ['mobile','line','Delivery line','KitaPrint','Warehouse','In use','Driver',{number:'016-889 2201',telco:'U Mobile',plan:'Prepaid',planname:'Prepaid 35'}],
+  ['mobile','line','Spare SIM','JC Print','Store','Spare','',{number:'019-334 0021',telco:'CelcomDigi',plan:'Prepaid'}],
+  ['mobile','handset','Galaxy A54','JC Print','Sales','In use','Hafiz',{brand:'Samsung',model:'Galaxy A54',line:'Sales line 1'}],
+  ['mobile','handset','Redmi Note 13','KitaPrint','Front desk','In use','Mei Ling',{brand:'Xiaomi',model:'Redmi Note 13',line:'WhatsApp orders'}],
+  ['mobile','handset','Galaxy A15','KitaPrint','Warehouse','Repair','Driver',{brand:'Samsung',model:'Galaxy A15'}],
+  ['keys','door','Main door K-01','JC Print','Office','In use','Aina',{keytag:'K-01',opens:'Main door',copies:'3',issued:'2026-03-02'}],
+  ['keys','door','Main door K-02','JC Print','Office','In use','Ravi',{keytag:'K-02',opens:'Main door',issued:'2026-03-02'}],
+  ['keys','door','Warehouse shutter K-11','KitaPrint','Warehouse','In use','Packing team',{keytag:'K-11',opens:'Warehouse shutter'}],
+  ['keys','card','Access card 07','KitaPrint','Production','In use','Mei Ling',{keytag:'AC-07',opens:'Production floor'}],
+  ['keys','card','Access card 09','KitaPrint','Production','Missing','',{keytag:'AC-09',opens:'Production floor'}],
+  ['keys','cabinet','Cash cabinet C-03','JC Print','Accounts','In use','Ravi',{keytag:'C-03',opens:'Cash cabinet'}],
+  ['keys','vehicle','Van key V-01','KitaPrint','Warehouse','In use','Driver',{keytag:'V-01',opens:'Delivery van'}],
+  ['accounts','market','Shopee store','JC Print','Online','In use','Aina',{service_name:'Shopee Seller',url:'seller.shopee.com.my',pwloc:'Bitwarden',twofa:'SMS',twofaline:'Sales line 2'}],
+  ['accounts','market','Lazada store','JC Print','Online','In use','Aina',{service_name:'Lazada Seller',pwloc:'Bitwarden',twofa:'None'}],
+  ['accounts','email','Orders inbox','KitaPrint','Front desk','In use','Mei Ling',{service_name:'Google Workspace',pwloc:'Bitwarden',twofa:'Authenticator app',renewal:'2027-01-08',cost:'260'}],
+  ['accounts','website','jcpmalaysia.com','JC Print','Marketing','In use','Hafiz',{service_name:'Hosting',renewal:'2026-12-30',cost:'420',pwloc:'Owner only',twofa:'Email'}],
+  ['accounts','social','Facebook page','KitaPrint','Marketing','In use','Mei Ling',{service_name:'Meta Business',twofa:'Authenticator app'}],
+  ['accounts','wifi','Office Wi-Fi','JC Print','Office','In use','',{service_name:'Office router',pwloc:'Office safe',twofa:'None'}],
+  ['supplies','stationery','A4 paper 80gsm','JC Print','Store','In use','',{unit:'ream',stock:'34',reorder:'20',store:'Store room'}],
+  ['supplies','stationery','Ballpoint pens','JC Print','Store','In use','',{unit:'box',stock:'3',reorder:'5',store:'Store room'}],
+  ['supplies','stationery','Staplers','KitaPrint','Front desk','In use','Mei Ling',{unit:'piece',stock:'6',reorder:'2',store:'Front desk'}],
+  ['supplies','consumable','Ricoh toner black','JC Print','Store','In use','',{unit:'piece',stock:'1',reorder:'2',store:'Store room'}],
+  ['supplies','consumable','DTF film A3','KitaPrint','DTF','In use','',{unit:'pack',stock:'12',reorder:'4',store:'DTF shelf'}],
+  ['supplies','tools','Box cutters','KitaPrint','Warehouse','In use','Packing team',{unit:'piece',stock:'8',reorder:'3',store:'Packing table'}]
+].map((r,i)=>({id:'R'+String(i+1).padStart(3,'0'),tab:r[0],type:r[1],name:r[2],site:r[3],area:r[4],status:r[5],holder:r[6],...r[7]}));
+// Extra devices so the list is long enough to show paging and sorting.
+['Sales','Accounts','Design','Front desk','Warehouse','Production'].forEach((a,i)=>REC.push({id:'R1'+String(i).padStart(2,'0'),tab:'devices',type:'monitor',name:'AOC 22" '+(i+1),site:i<3?'JC Print':'KitaPrint',area:a,status:i===4?'Spare':'In use',holder:['Aina','Ravi','Mei Ling','','Packing team','Production team'][i],brand:'AOC',model:'22B2HN'}));
+
+/* ---------- Helpers ---------- */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ic=(n,c='')=>`<svg class="ico ${c}"><use href="#i-${n}"/></svg>`;
+const tabOf=k=>SCHEMA.tabs.find(t=>t.key===k);
+const one=t=>({devices:'device',mobile:'mobile',keys:'key',accounts:'account',supplies:'item'}[t.key]||t.label.toLowerCase());
+const typeOf=(t,k)=>tabOf(t).types.find(x=>x.key===k);
+const stClass=s=>({'In use':'st-ok','Spare':'st-idle','Repair':'st-check','Missing':'st-bad','Retired':'st-idle'}[s]||'st-idle');
+const rm=v=>'RM '+Number(v||0).toLocaleString('en-MY');
+const days=d=>d?Math.round((new Date(d)-TODAY)/864e5):null;
+const fmtDate=d=>d?new Date(d).toLocaleDateString('en-MY',{day:'numeric',month:'short',year:'numeric'}):'';
+let czOn=false,route={view:'home'},undoStack=[],lastChange='',czReturn=null,ROLE='Admin';
+const isAdmin=()=>ROLE==='Admin';
+const st=(tab,type)=>STATE[tab+'/'+type]||(STATE[tab+'/'+type]={hidden:{},required:{name:1,site:1,status:1},labels:{},order:null});
+function fieldsFor(tab,type){
+  const t=tabOf(tab),y=typeOf(tab,type),s=st(tab,type);
+  const all=[...BASE.map(k=>({k,from:'All records'})),...t.fields.map(k=>({k,from:t.label})),...y.fields.map(k=>({k,from:y.label}))];
+  const seen=new Set(),list=all.filter(f=>!seen.has(f.k)&&seen.add(f.k));
+  if(s.order)list.sort((a,b)=>(s.order.indexOf(a.k)+1||99)-(s.order.indexOf(b.k)+1||99));
+  return list.map(f=>({...f,def:LIB[f.k],label:s.labels[f.k]||y.labels?.[f.k]||t.labels?.[f.k]||LIB[f.k].label,hidden:!!s.hidden[f.k],required:!!s.required[f.k],follow:(y.followups||t.followups||{})[f.k]}));
+}
+const labelOf=(tab,k)=>k==='type'?'Type':(tabOf(tab).labels?.[k]||LIB[k]?.label||k);
+function shows(f,r){return !f.follow||Object.entries(f.follow).every(([k,v])=>r[k]===v);}
+function snapshot(msg){undoStack.push({s:JSON.stringify({SCHEMA,STATE,LIB}),msg});if(undoStack.length>40)undoStack.shift();}
+function restore(){const u=undoStack.pop();if(!u)return;const o=JSON.parse(u.s);SCHEMA=o.SCHEMA;STATE=o.STATE;Object.assign(LIB,o.LIB);lastChange='Undone: '+u.msg;savedPulse();render();}
+// One chip in the top bar tells the truth about saving and the connection. No popup per edit.
+let NET={online:true,waiting:0,synced:'10:42'},connT;
+function renderConn(mode){
+  const c=$('#conn');if(!c)return;
+  const now=new Date().toTimeString().slice(0,5);
+  if(!NET.online){c.className='conn off';c.lastElementChild.innerHTML=`Offline<span class="long">${NET.waiting?' · '+NET.waiting+' waiting':''}</span>`;return;}
+  if(mode==='saving'){c.className='conn saving';c.lastElementChild.textContent='Saving…';return;}
+  if(mode==='saved'){NET.synced=now;c.className='conn saved';c.lastElementChild.textContent='✓ Saved';return;}
+  c.className='conn';c.lastElementChild.innerHTML=`Online<span class="long"> · synced ${NET.synced}</span>`;
+}
+function savedPulse(){
+  if(!NET.online){NET.waiting++;renderConn();return;}
+  renderConn('saving');clearTimeout(connT);connT=setTimeout(()=>{renderConn('saved');connT=setTimeout(()=>renderConn(),2500);},600);
+}
+function change(msg,fn){snapshot(msg);fn();lastChange=msg;savedPulse();render();}
+function toast(msg,undo){const t=document.createElement('div');t.className='toast';t.innerHTML=`${ic('check','sm')}<span>${esc(msg)}</span>${undo?'<button>Undo</button>':''}`;if(undo)t.querySelector('button').onclick=()=>{undo();t.remove();};$('#toasts').append(t);while($('#toasts').children.length>2)$('#toasts').firstElementChild.remove();setTimeout(()=>t.remove(),undo?6500:3000);}
+// Keep every scroll position across a re-render, so clicks never jump the page.
+function keepScroll(fn){const pos=[...$$('[data-keep]')].map(el=>[el.dataset.keep,el.scrollTop]),y=scrollY;fn();pos.forEach(([k,t])=>{const el=$(`[data-keep="${k}"]`);if(el)el.scrollTop=t;});scrollTo(0,y);}
+
+/* ---------- App rail ---------- */
+function renderNav(){
+  $('#rail').innerHTML=`<div class="brand"><div class="mark">JC</div><div><div class="brandname">AssetHub</div><small>JC Print · KitaPrint</small></div></div>
+  <button class="nav ${route.view==='home'?'on':''}" data-go="home" title="Overview">${ic('home')}<span class="t">Overview</span></button>
+  <div class="sec">Assets</div>
+  ${SCHEMA.tabs.map(t=>`<button class="nav ${route.tab===t.key&&route.view==='tab'?'on':''}" data-go="tab:${t.key}" title="${esc(t.label)}">${ic(t.icon)}<span class="t">${esc(t.label)}</span><span class="n">${REC.filter(r=>r.tab===t.key).length}</span></button>`).join('')}
+  <div class="sec">Manage</div>
+  <button class="nav ${route.view==='settings'?'on':''}" data-go="settings" title="Settings">${ic('settings')}<span class="t">Settings</span></button>`;
+}
+
+/* ---------- Overview: what needs attention first ---------- */
+function attention(rows){
+  return {
+    missing:rows.filter(r=>r.status==='Missing'),
+    repair:rows.filter(r=>r.status==='Repair'),
+    low:rows.filter(r=>r.tab==='supplies'&&+r.stock<=+r.reorder),
+    renew:rows.filter(r=>r.tab==='accounts'&&days(r.renewal)!==null&&days(r.renewal)<=30),
+    warranty:rows.filter(r=>r.tab==='devices'&&days(r.warranty)!==null&&days(r.warranty)>=0&&days(r.warranty)<=90),
+    no2fa:rows.filter(r=>r.tab==='accounts'&&(!r.twofa||r.twofa==='None'))
+  };
+}
+function siteCard(site){
+  const r=REC.filter(x=>x.site===site),a=attention(r),tags=[];
+  if(a.missing.length)tags.push(`<span class="tag red">${ic('alert','sm')}${a.missing.length} missing</span>`);
+  if(a.repair.length)tags.push(`<span class="tag amber">${ic('tool','sm')}${a.repair.length} in repair</span>`);
+  if(a.low.length)tags.push(`<span class="tag amber">${ic('box','sm')}${a.low.length} low stock</span>`);
+  return `<div class="card site"><div class="site-top">${ic('building','lg')}<h2>${site}</h2><span class="muted" style="margin-left:auto;font-size:14px">${r.length} records</span></div>
+  <div class="totals">${SCHEMA.tabs.map(t=>`<button class="stat" data-go="tab:${t.key}" title="Open ${esc(t.label)}"><b>${r.filter(x=>x.tab===t.key).length}</b><span>${ic(t.icon,'sm')}${esc(t.label)}</span></button>`).join('')}</div>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px">${tags.join('')||`<span class="tag green">${ic('check','sm')}Nothing needs attention</span>`}</div></div>`;
+}
+function bars(items){const max=Math.max(...items.map(i=>i[1]),1);return `<div class="bars">${items.map(([l,n])=>`<div class="bar"><span>${esc(l)}</span><b>${n}</b><i><b style="width:${n/max*100}%"></b></i></div>`).join('')}</div>`;}
+function tile(k,v,sub,extra='',tone=''){return `<div class="tile ${tone}"><div class="k">${k}</div><div class="v">${v}</div>${sub?`<div class="sub">${sub}</div>`:''}${extra}</div>`;}
+function countBy(rows,f){const m={};rows.forEach(r=>{const k=r[f]||'Not set';m[k]=(m[k]||0)+1;});return Object.entries(m).sort((a,b)=>b[1]-a[1]);}
+function catSection(t){
+  const r=REC.filter(x=>x.tab===t.key),a=attention(r),inUse=r.filter(x=>x.status==='In use').length;
+  const byType=countBy(r.map(x=>({...x,type:typeOf(t.key,x.type).label})),'type');let tiles='';
+  if(t.key==='devices')tiles=tile(`${ic('alert','sm')}Needs attention`,a.missing.length+a.repair.length,`${a.missing.length} missing · ${a.repair.length} in repair`,'',a.missing.length?'bad':a.repair.length?'warn':'')+tile(`${ic('layers','sm')}Total`,r.length,`${inUse} in use`,bars(countBy(r,'status')))+tile(`${ic('laptop','sm')}By type`,byType.length+' types','',bars(byType.slice(0,4)))+tile(`${ic('shield','sm')}Warranty ending`,a.warranty.length,'within 90 days','',a.warranty.length?'warn':'');
+  if(t.key==='mobile'){const lines=r.filter(x=>x.type==='line'),post=lines.filter(x=>x.plan==='Postpaid'),ending=lines.filter(x=>days(x.contract)!==null&&days(x.contract)<=60);tiles=tile(`${ic('calendar','sm')}Contracts ending`,ending.length,'within 60 days','',ending.length?'warn':'')+tile(`${ic('sim','sm')}Lines`,lines.length,`${post.length} postpaid · ${lines.length-post.length} prepaid`)+tile(`${ic('money','sm')}Monthly bills`,rm(post.reduce((s,x)=>s+ +(x.bill||0),0)),'postpaid total, per month')+tile(`${ic('user','sm')}Lines by holder`,countBy(lines,'holder').length+' holders','',bars(countBy(lines,'holder').slice(0,4)));}
+  if(t.key==='keys')tiles=tile(`${ic('alert','sm')}Missing`,a.missing.length,'lost or not returned','',a.missing.length?'bad':'')+tile(`${ic('key','sm')}Keys and cards`,r.length,`${r.filter(x=>x.holder).length} issued`)+tile(`${ic('door','sm')}By door`,countBy(r,'opens').length+' places','',bars(countBy(r,'opens').slice(0,4)))+tile(`${ic('users','sm')}Holders`,countBy(r.filter(x=>x.holder),'holder').length,'people hold keys');
+  if(t.key==='accounts')tiles=tile(`${ic('calendar','sm')}Renewals due`,a.renew.length,'within 30 days','',a.renew.length?'warn':'')+tile(`${ic('shield','sm')}No two-step login`,a.no2fa.length,'check these','',a.no2fa.length?'warn':'')+tile(`${ic('globe','sm')}Accounts`,r.length,`${countBy(r,'holder').length} owners`)+tile(`${ic('layers','sm')}By type`,byType.length+' types','',bars(byType.slice(0,4)));
+  if(t.key==='supplies')tiles=tile(`${ic('alert','sm')}Low stock`,a.low.length,a.low.map(x=>x.name).join(', ')||'none','',a.low.length?'warn':'')+tile(`${ic('box','sm')}Items`,r.length,`${r.reduce((s,x)=>s+ +(x.stock||0),0)} units in stock`)+tile(`${ic('money','sm')}Stock value`,rm(r.reduce((s,x)=>s+(+x.stock||0)*(+x.unitcost||0),0)),'add unit costs to see this')+tile(`${ic('layers','sm')}By type`,byType.length+' types','',bars(byType));
+  if(!tiles)tiles=tile(`${ic('layers','sm')}Total`,r.length,`${inUse} in use`);
+  return `<section class="cat"><div class="cat-head">${ic(t.icon,'lg')}<h2>${esc(t.label)}</h2><button class="btn sm" data-go="tab:${t.key}">Open ${esc(t.label)} ${ic('chev','sm')}</button></div><div class="gallery">${tiles}</div></section>`;
+}
+function renderHome(){
+  const a=attention(REC),items=[
+    ['red','alert','Missing',a.missing,'missing'],['amber','tool','In repair',a.repair,'repair'],['amber','box','Low stock',a.low,'low'],
+    ['amber','calendar','Renewals due',a.renew,'renew'],['amber','shield','Warranty ending',a.warranty,'warranty']];
+  const open=items.filter(i=>i[3].length);
+  $('#view').innerHTML=`<div class="pagerow"><div class="title"><h1>Overview</h1></div></div>
+  <div class="attn-strip">${open.map(([tone,icon,label,list])=>`<button class="attn-item ${tone}" data-attn="${esc(list[0].tab)}" title="${esc(list.map(x=>x.name).join(', '))}"><span class="dot">${ic(icon)}</span><span><b>${list.length}</b><span>${label}</span></span></button>`).join('')||`<div class="attn-item clear"><span class="dot">${ic('check')}</span><span><b>All clear</b><span>Nothing needs attention</span></span></div>`}</div>
+  <div class="sites">${siteCard('JC Print')}${siteCard('KitaPrint')}</div>${SCHEMA.tabs.map(catSection).join('')}`;
+  $$('[data-attn]').forEach(b=>b.onclick=()=>{route={view:'tab',tab:b.dataset.attn,group:'status'};render();});
+}
+
+/* ---------- Tab page: one list with foldable group headers; details and editing beside ---------- */
+const PAGE=25,PEEK=5;
+const COLS={devices:['name','holder','area','status'],mobile:['name','holder','plan','status'],keys:['name','holder','opens','status'],accounts:['name','holder','twofa','status'],supplies:['name','stock','store','status']};
+function cellOf(r,k){
+  if(k==='plan')return r.plan?`${esc(r.plan)}${r.bill?' · '+rm(r.bill):''}`:'—';
+  if(k==='stock')return r.stock!=null?`${esc(r.stock)} ${esc(r.unit||'')}${+r.stock<=+r.reorder?` <span class="tag amber">Reorder</span>`:''}`:'—';
+  if(k==='area')return `${esc(r.site)} · ${esc(r.area)}`;
+  if(k==='status')return `<span class="status ${stClass(r.status)}">${esc(r.status)}</span>`;
+  return esc(r[k]||(k==='holder'?'Unassigned':'—'));
+}
+function subOf(r){return {devices:[r.brand,r.model].filter(Boolean).join(' '),mobile:r.number||[r.brand,r.model].filter(Boolean).join(' '),keys:r.keytag||'',accounts:r.service_name||'',supplies:typeOf(r.tab,r.type).label}[r.tab]||typeOf(r.tab,r.type).label;}
+function groupVal(r,gk){return gk==='type'?typeOf(r.tab,r.type).label:(r[gk]||(gk==='holder'?'Unassigned':'Not set'));}
+function setGroup(r,gk,val){if(gk==='type'){const y=tabOf(r.tab).types.find(x=>x.label===val);if(y)r.type=y.key;}else r[gk]=val==='Not set'||(gk==='holder'&&val==='Unassigned')?'':val;}
+const FOLD={},MORE={};let VISIBLE=[],DRAG=null;
+function curGroup(t){return route.group==='none'?'none':t.groups.includes(route.group)?route.group:t.groups[0];}
+function selIds(){return route.many&&route.many.length>1?route.many:route.sel?[route.sel]:[];}
+const STATUSES=()=>LIB.status.options;
+function renderTab(){
+  const t=tabOf(route.tab);if(!t){route={view:'home'};return renderHome();}
+  const gk=curGroup(t),stf=route.stf||'all',q=(route.q||'').toLowerCase();
+  const rows=REC.filter(r=>r.tab===t.key).filter(r=>stf==='all'||(stf==='use'?r.status==='In use':r.status!=='In use')).filter(r=>!q||JSON.stringify(r).toLowerCase().includes(q));
+  const sort=route.sort||{k:'name',dir:1};
+  rows.sort((a,b)=>String(a[sort.k]??'').localeCompare(String(b[sort.k]??''),undefined,{numeric:true})*sort.dir);
+  const cols=COLS[t.key],tpl=`34px minmax(0,1.6fr) ${cols.slice(1).map(()=>'minmax(0,1fr)').join(' ')}`;
+  const ids=new Set(selIds());
+  const rowHtml=r=>{const y=typeOf(r.tab,r.type);return `<button class="lrow ${ids.has(r.id)?'sel':''}" style="--cols:${tpl}" data-rec="${r.id}" data-g="${esc(groupVal(r,gk))}" aria-selected="${ids.has(r.id)}" ${gk!=='none'?'draggable="true"':''}><span class="ri">${ic(y.icon)}</span><span class="nm"><b>${esc(r.name)}</b><span>${esc(subOf(r))}</span></span>${cols.slice(1).map(k=>`<span class="c">${cellOf(r,k)}</span>`).join('')}</button>`;};
+  const head=cols.map(k=>`<button data-sort="${k}" class="${sort.k===k?'on':''}">${esc(k==='name'?'Name':k==='area'?'Location':k==='stock'?'In stock':labelOf(t.key,k))}${sort.k===k?ic(sort.dir>0?'up':'down','sm'):''}</button>`);
+  VISIBLE=[];let body='',foot='',ngroups=0;
+  if(gk==='none'){
+    const pages=Math.max(1,Math.ceil(rows.length/PAGE)),pg=Math.min(route.page||0,pages-1),shown=rows.slice(pg*PAGE,pg*PAGE+PAGE);
+    VISIBLE=shown.map(r=>r.id);body=shown.map(rowHtml).join('');
+    foot=pages>1?`<span class="pg"><button class="btn sm" data-page="${pg-1}" ${pg===0?'disabled':''}>${ic('back','sm')}Previous</button><button class="btn sm" data-page="${pg+1}" ${pg>=pages-1?'disabled':''}>Next ${ic('chev','sm')}</button></span>`:'';
+  }else{
+    const groups={};rows.forEach(r=>{const v=groupVal(r,gk);(groups[v]=groups[v]||[]).push(r);});
+    const order=Object.entries(groups).sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0]));ngroups=order.length;
+    const fk=t.key+':'+gk,fold=FOLD[fk]=FOLD[fk]||new Set(),more=MORE[fk]=MORE[fk]||new Set();
+    const gIcon=name=>gk==='type'?(t.types.find(y=>y.label===name)?.icon||'folder'):({holder:'user',site:'building',status:'signal',plan:'sim',opens:'door',store:'pin',model:'tag',telco:'signal',pwloc:'lock'}[gk]||'folder');
+    body=order.map(([name,list])=>{
+      const shut=fold.has(name)&&!q; // a search opens every group that has a match
+      const off=list.filter(x=>x.status!=='In use').length;
+      const bill=t.key==='mobile'&&list.some(x=>+x.bill)?`<span>${rm(list.reduce((s,x)=>s+ +(x.bill||0),0))} a month</span>`:'';
+      const h=`<button class="ghead ${shut?'shut':''}" data-gh="${esc(name)}" aria-expanded="${!shut}" title="Click to ${shut?'open':'fold'} · right-click for more">${ic('chev','sm')}<span class="gi">${ic(gIcon(name),'sm')}</span><b>${esc(name)}</b><span class="gn">${list.length}</span><span class="gx">${bill}${off?`<span class="tag amber">${off} not in use</span>`:''}</span></button>`;
+      if(shut)return h;
+      const show=more.has(name)||q?list:list.slice(0,PEEK);VISIBLE.push(...show.map(r=>r.id));
+      return h+show.map(rowHtml).join('')+(list.length>show.length?`<button class="gmore" data-more="${esc(name)}">Show ${list.length-show.length} more in ${esc(name)}</button>`:'');
+    }).join('');
+  }
+  const hint=`<span class="hint">Double-click to edit · right-click for more · Ctrl-click to pick several${gk!=='none'?' · drag onto a group to move':''}</span>`;
+  $('#view').innerHTML=`
+  <div class="pagerow"><div class="title"><h1>${esc(t.label)}</h1></div>
+   <div class="acts">${isAdmin()?`<button class="btn" data-customise title="Change the fields on these forms">${ic('settings')}Customise fields</button>`:''}<button class="btn primary" data-new>${ic('plus')}Add ${esc(one(t))}</button></div></div>
+  <div class="toolbar"><div class="search"><svg class="ico"><use href="#i-search"/></svg><input id="tabSearch" aria-label="Search this tab" placeholder="Search ${esc(t.label.toLowerCase())}" value="${esc(route.q||'')}"></div>
+   <label class="gsel">${ic('layers','sm')}<span class="t">Group by</span><select id="groupBy" aria-label="Group by">${[...t.groups,'none'].map(k=>`<option value="${k}" ${k===gk?'selected':''}>${k==='none'?'No grouping':esc(labelOf(t.key,k))}</option>`).join('')}</select></label>
+   <div class="seg" role="radiogroup" aria-label="Status">${[['all','All'],['use','In use'],['off','Not in use']].map(([k,l])=>`<button role="radio" aria-checked="${k===stf}" class="${k===stf?'on':''}" data-stf="${k}">${l}</button>`).join('')}</div></div>
+  <div class="split"><div class="card listcard" data-keep="list" role="listbox" aria-multiselectable="true" aria-label="${esc(t.label)}">
+   <div class="lhead" style="--cols:${tpl}"><span></span>${head.join('')}</div>
+   ${body||'<div class="empty">Nothing matches. Clear the search or the status filter.</div>'}
+   <div class="lfoot">${rows.length} records${gk!=='none'?` in ${ngroups} groups`:''} · ${hint}${foot}</div></div>
+   <aside class="card details" id="panel" data-keep="details"></aside></div>`;
+  bindTab(t,gk);renderPanel();
+}
+function emptyPanel(){return `<div class="empty">${ic('chev')}<br>Select a row to see its details here.<br><small>Double-click to edit it here. Right-click for more.</small></div>`;}
+function detailsHtml(r){
+  const t=tabOf(r.tab),y=typeOf(r.tab,r.type),fs=fieldsFor(r.tab,r.type).filter(f=>!f.hidden&&shows(f,r)&&f.k!=='name');
+  const val=f=>{const v=r[f.k];if(!v)return '<span class="v empty">—</span>';if(f.def.kind==='date')return `<span class="v">${fmtDate(v)}${days(v)!==null&&days(v)>=0&&days(v)<=90?` <span class="tag amber">in ${days(v)} days</span>`:''}</span>`;if(f.def.kind==='money')return `<span class="v">${rm(v)}</span>`;if(f.k==='status')return `<span class="v"><span class="status ${stClass(v)}">${esc(v)}</span></span>`;return `<span class="v">${esc(v)}</span>`;};
+  const sec=(title,list)=>list.length?`<div class="dsec"><h3>${esc(title)}</h3>${list.map(f=>`<div class="kv">${ic(f.def.icon,'sm')}<span class="k">${esc(f.label)}</span>${val(f)}</div>`).join('')}</div>`:'';
+  return `<div class="dhead"><span class="ri">${ic(y.icon,'lg')}</span><div style="min-width:0"><h2>${esc(r.name)}</h2><small class="muted">${esc(y.label)} · ${r.id}</small></div><div class="acts"><button class="iconbtn" data-dmore="${r.id}" title="More" aria-label="More for ${esc(r.name)}">${ic('more')}</button><button class="btn primary sm" data-edit="${r.id}">${ic('edit','sm')}Edit</button><button class="iconbtn" data-closesel title="Close details" aria-label="Close details">${ic('x')}</button></div></div>
+  ${sec('Basics',fs.filter(f=>BASE.includes(f.k)))}${sec(t.label+' details',fs.filter(f=>!BASE.includes(f.k)&&f.from===t.label))}${sec(y.label+' details',fs.filter(f=>!BASE.includes(f.k)&&f.from===y.label))}
+  <div class="dsec"><h3>History</h3><div class="kv">${ic('clock','sm')}<span class="k">12 Dec 2026</span><span class="v">Assigned to ${esc(r.holder||'nobody')} by Ahmad Fahmi</span></div></div>`;
+}
+function bulkHtml(ids){
+  const recs=ids.map(id=>REC.find(r=>r.id===id)).filter(Boolean),holders=[...new Set(REC.map(x=>x.holder).filter(Boolean))];
+  return `<div class="dhead"><span class="ri">${ic('layers','lg')}</span><div style="min-width:0"><h2>${recs.length} selected</h2><small class="muted">Ctrl-click to add or remove · Shift-click for a range</small></div><div class="acts"><button class="iconbtn" data-bclear title="Clear selection" aria-label="Clear selection">${ic('x')}</button></div></div>
+  <div class="dsec"><h3>Set status</h3><div class="chips">${STATUSES().map(s=>`<button data-bst="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>
+  <div class="dsec"><h3>Assign to</h3><div class="prow"><input id="bHolder" list="dl_bh" aria-label="Assign to" placeholder="Name"><datalist id="dl_bh">${holders.map(h=>`<option value="${esc(h)}">`).join('')}</datalist><button class="btn sm" data-bassign>Assign</button></div></div>
+  <div class="dsec"><h3>Picked</h3>${recs.slice(0,8).map(r=>`<div class="kv">${ic(typeOf(r.tab,r.type).icon,'sm')}<span class="k" style="grid-column:2/4;color:var(--ink)">${esc(r.name)}</span></div>`).join('')}${recs.length>8?`<small class="muted">and ${recs.length-8} more</small>`:''}</div>
+  ${isAdmin()?`<div class="dsec"><button class="btn sm" data-bdel style="color:var(--red)">${ic('trash','sm')}Delete ${recs.length}</button></div>`:''}`;
+}
+function renderPanel(){
+  const t=tabOf(route.tab),P=$('#panel');if(!P||!t)return;
+  const ids=selIds(),r=ids.length===1?REC.find(x=>x.id===ids[0]):null,ed=edit&&edit.draft.tab===t.key,y0=P.scrollTop;
+  P.innerHTML=ed?editHtml():ids.length>1?bulkHtml(ids):r?detailsHtml(r):emptyPanel();
+  P.setAttribute('aria-label',ed?'Edit':'Details');
+  const sp=$('.split');sp.classList.toggle('has',!!(ed||ids.length));sp.classList.toggle('editing',!!ed);
+  $$('.lrow[data-rec]').forEach(b=>{const on=ids.includes(b.dataset.rec);b.classList.toggle('sel',on);b.setAttribute('aria-selected',on);});
+  P.scrollTop=y0;bindPanel(t);
+}
+function setSel(patch){route={...route,...patch};renderPanel();}
+// Changing records from the list: one save, one undo.
+function applyRecs(ids,fn,msg){
+  const recs=ids.map(id=>REC.find(r=>r.id===id)).filter(Boolean),before=recs.map(r=>JSON.stringify(r));
+  recs.forEach(fn);keepScroll(renderTab);savedPulse();
+  toast(msg,()=>{recs.forEach((r,i)=>Object.assign(r,JSON.parse(before[i])));savedPulse();keepScroll(renderTab);});
+}
+function deleteRecs(ids){
+  const gone=ids.map(id=>[REC.findIndex(r=>r.id===id),REC.find(r=>r.id===id)]).filter(x=>x[1]).sort((a,b)=>b[0]-a[0]);
+  gone.forEach(([i])=>REC.splice(i,1));route={...route,sel:null,many:null};keepScroll(renderTab);savedPulse();
+  toast(`Deleted ${gone.length===1?gone[0][1].name:gone.length+' records'}`,()=>{gone.slice().reverse().forEach(([i,r])=>REC.splice(i,0,r));savedPulse();keepScroll(renderTab);});
+}
+const nm=ids=>ids.length===1?REC.find(r=>r.id===ids[0]).name:ids.length+' records';
+function menuAt(x,y,html){const p=popAt({getBoundingClientRect:()=>({left:x,top:y,bottom:y,right:x})},html);p.classList.add('menu');p.setAttribute('role','menu');p.querySelector('button')?.focus();return p;}
+function assignPop(x,y,ids){
+  const holders=[...new Set(REC.map(r=>r.holder).filter(Boolean))];
+  const p=menuAt(x,y,`<h4>Assign ${esc(nm(ids))} to</h4><div class="prow"><input id="aHolder" list="dl_ah" aria-label="Assign to" placeholder="Name"><datalist id="dl_ah">${holders.map(h=>`<option value="${esc(h)}">`).join('')}</datalist><button class="btn sm" data-ok>Assign</button></div><button class="opt" data-none>${ic('user')}Nobody (unassign)</button>`);
+  const go=v=>{p.remove();applyRecs(ids,r=>{r.holder=v;},v?`Assigned ${nm(ids)} to ${v}`:`Unassigned ${nm(ids)}`);};
+  const i=p.querySelector('#aHolder');i.focus();i.onkeydown=e=>{if(e.key==='Enter'&&i.value.trim())go(i.value.trim());};
+  p.querySelector('[data-ok]').onclick=()=>{if(i.value.trim())go(i.value.trim());else i.focus();};p.querySelector('[data-none]').onclick=()=>go('');
+}
+function movePop(x,y,ids,t,gk){
+  const vals=gk==='type'?t.types.map(z=>z.label):[...new Set(REC.filter(r=>r.tab===t.key).map(r=>groupVal(r,gk)))];
+  const p=menuAt(x,y,`<h4>Move ${esc(nm(ids))} to</h4>${vals.map(v=>`<button class="opt" data-v="${esc(v)}">${ic('folder')}${esc(v)}</button>`).join('')}${gk==='type'?'':`<div class="prow"><input id="mvNew" aria-label="New ${esc(labelOf(t.key,gk))}" placeholder="Or type a new one"><button class="btn sm" data-new>Move</button></div>`}`);
+  const go=v=>{p.remove();moveTo(ids,v,gk);};
+  p.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));
+  p.querySelector('[data-new]')?.addEventListener('click',()=>{const v=p.querySelector('#mvNew').value.trim();if(v)go(v);});
+}
+function moveTo(ids,g,gk){ids=ids.filter(id=>groupVal(REC.find(r=>r.id===id),gk)!==g);if(!ids.length)return;applyRecs(ids,r=>setGroup(r,gk,g),`Moved ${nm(ids)} to ${g}`);}
+function recMenu(x,y,id,t,gk){
+  if(!selIds().includes(id)){edit=null;route={...route,sel:id,many:null};renderPanel();}
+  const ids=selIds(),r=REC.find(z=>z.id===id),single=ids.length===1;
+  const p=menuAt(x,y,`<h4>${esc(single?r.name:ids.length+' selected')}</h4>
+   ${single?`<button class="opt" data-m="edit">${ic('edit')}Edit<small>Double-click</small></button><button class="opt" data-m="dup">${ic('layers')}Duplicate</button>`:''}
+   <button class="opt" data-m="assign">${ic('user')}Assign to…</button>
+   ${gk!=='none'?`<button class="opt" data-m="move">${ic('folder')}Move to…<small>or drag</small></button>`:''}
+   <h4>Set status</h4>${STATUSES().map(s=>`<button class="opt" data-st="${esc(s)}">${ic(single&&r.status===s?'check':'signal')}${esc(s)}</button>`).join('')}
+   ${isAdmin()?`<button class="opt danger" data-m="del">${ic('trash')}Delete${single?'':' '+ids.length}<small>Del</small></button>`:''}`);
+  const act={edit:()=>openEdit(r),dup:()=>{const c={...r,id:'new',name:r.name+' (copy)',serial:'',imei:''};openEdit(c);},assign:()=>assignPop(x,y,ids),move:()=>movePop(x,y,ids,t,gk),del:()=>deleteRecs(ids)};
+  p.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{p.remove();act[b.dataset.m]();});
+  p.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{p.remove();applyRecs(ids,z=>{z.status=b.dataset.st;},`${nm(ids)} set to ${b.dataset.st}`);});
+}
+function groupMenu(x,y,name,t,gk){
+  const fk=t.key+':'+gk,fold=FOLD[fk],shut=fold.has(name),all=[...$$('[data-gh]')].map(b=>b.dataset.gh);
+  const inG=REC.filter(r=>r.tab===t.key&&groupVal(r,gk)===name).map(r=>r.id);
+  const ty=gk==='type'?t.types.find(z=>z.label===name):null;
+  const p=menuAt(x,y,`<h4>${esc(name)}</h4>
+   <button class="opt" data-g="toggle">${ic(shut?'down':'chev')}${shut?'Open':'Fold'} this group<small>Click</small></button>
+   <button class="opt" data-g="foldall">${ic('chev')}Fold all groups</button><button class="opt" data-g="openall">${ic('down')}Open all groups</button>
+   <button class="opt" data-g="pick">${ic('check')}Select all ${inG.length}</button>
+   <button class="opt" data-g="add">${ic('plus')}Add ${esc(one(t))} here</button>
+   ${ty&&isAdmin()?`<button class="opt" data-g="cz">${ic('settings')}Customise ${esc(ty.label)} fields</button>`:''}`);
+  const act={toggle:()=>{shut?fold.delete(name):fold.add(name);keepScroll(renderTab);},foldall:()=>{all.forEach(n=>fold.add(n));keepScroll(renderTab);},openall:()=>{fold.clear();keepScroll(renderTab);},
+    pick:()=>{edit=null;MORE[fk].add(name);fold.delete(name);route={...route,sel:inG[0],many:inG.length>1?inG:null};keepScroll(renderTab);},
+    add:()=>{const d={id:'new',tab:t.key,type:t.types[0].key,status:'In use',site:'JC Print'};setGroup(d,gk,name);openEdit(d);},cz:()=>openCustomise(t.key,ty.key,null)};
+  p.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{p.remove();act[b.dataset.g]();});
+}
+function bindTab(t,gk){
+  const go=patch=>{route={...route,...patch};keepScroll(renderTab);};
+  const fk=t.key+':'+gk;
+  $('#groupBy').onchange=e=>go({group:e.target.value,page:0});
+  $$('[data-stf]').forEach(b=>b.onclick=()=>go({stf:b.dataset.stf,page:0}));
+  $$('[data-sort]').forEach(b=>b.onclick=()=>{const s=route.sort||{k:'name',dir:1};go({sort:{k:b.dataset.sort,dir:s.k===b.dataset.sort?-s.dir:1}});});
+  $$('[data-page]').forEach(b=>b.onclick=()=>go({page:+b.dataset.page}));
+  $$('[data-gh]').forEach(b=>{
+    b.onclick=()=>{const f=FOLD[fk],n=b.dataset.gh;f.has(n)?f.delete(n):f.add(n);keepScroll(renderTab);};
+    b.oncontextmenu=e=>{e.preventDefault();groupMenu(e.clientX,e.clientY,b.dataset.gh,t,gk);};
+  });
+  $$('[data-more]').forEach(b=>b.onclick=()=>{MORE[fk].add(b.dataset.more);keepScroll(renderTab);});
+  // Click picks, Ctrl-click adds, Shift-click picks a range, double-click edits, right-click opens a menu.
+  $$('.lrow[data-rec]').forEach(b=>{
+    const id=b.dataset.rec;
+    b.onclick=e=>{
+      if(edit&&dirty()&&edit.rec.id!==id){edit.warn=true;renderPanel();return;}
+      if(edit&&edit.rec.id!==id)edit=null;
+      if(e.ctrlKey||e.metaKey){const s=new Set(selIds());s.has(id)?s.delete(id):s.add(id);const a=[...s];edit=null;setSel({sel:a[a.length-1]||null,many:a.length>1?a:null});}
+      else if(e.shiftKey&&route.sel&&VISIBLE.includes(route.sel)){const i=VISIBLE.indexOf(route.sel),j=VISIBLE.indexOf(id),a=VISIBLE.slice(Math.min(i,j),Math.max(i,j)+1);edit=null;setSel({many:a.length>1?a:null});}
+      else if(!edit)setSel({sel:id,many:null});
+    };
+    b.ondblclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;openEdit(REC.find(r=>r.id===id));};
+    b.oncontextmenu=e=>{e.preventDefault();if(edit&&dirty()){edit.warn=true;renderPanel();return;}recMenu(e.clientX,e.clientY,id,t,gk);};
+    b.ondragstart=e=>{if(edit&&dirty()){e.preventDefault();return;}const ids=selIds().includes(id)?selIds():[id];DRAG=ids;
+      e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',ids.join(','));
+      const g=document.createElement('div');g.className='dragghost';g.textContent=ids.length>1?`Moving ${ids.length} records`:`Moving ${REC.find(r=>r.id===id).name}`;document.body.append(g);e.dataTransfer.setDragImage(g,12,12);setTimeout(()=>g.remove());
+      $('.listcard').classList.add('dragging');};
+    b.ondragend=()=>{DRAG=null;$('.listcard')?.classList.remove('dragging');$$('.over').forEach(x=>x.classList.remove('over'));};
+  });
+  // Drop onto a group header, or onto any row in that group.
+  const groupOf=el=>el.dataset.gh??el.dataset.g;
+  $$('[data-gh],.lrow[data-g]').forEach(el=>{
+    el.ondragover=e=>{if(!DRAG)return;e.preventDefault();const g=groupOf(el);$$('.over').forEach(x=>x.classList.remove('over'));[...$$('[data-gh]')].find(h=>h.dataset.gh===g)?.classList.add('over');};
+    el.ondrop=e=>{e.preventDefault();const ids=DRAG,g=groupOf(el);DRAG=null;$$('.over').forEach(x=>x.classList.remove('over'));if(ids&&g!=null)moveTo(ids,g,gk);};
+  });
+  // Keyboard: arrows move, Enter edits, Delete deletes, Ctrl+A picks all shown.
+  $('.listcard').onkeydown=e=>{
+    if(e.target.closest('.lhead'))return;
+    const cur=route.sel&&VISIBLE.indexOf(route.sel);
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(edit&&dirty()){edit.warn=true;renderPanel();return;}edit=null;const n=VISIBLE[Math.max(0,Math.min(VISIBLE.length-1,(cur==null||cur<0?-1:cur)+(e.key==='ArrowDown'?1:-1)))];if(n){setSel({sel:n,many:null});$(`.lrow[data-rec="${n}"]`)?.focus();}}
+    else if(e.key==='Enter'&&e.target.matches('.lrow')){e.preventDefault();openEdit(REC.find(r=>r.id===e.target.dataset.rec));}
+    else if((e.key==='Delete')&&selIds().length&&isAdmin()&&!edit){e.preventDefault();deleteRecs(selIds());}
+    else if(e.key.toLowerCase()==='a'&&(e.ctrlKey||e.metaKey)){e.preventDefault();edit=null;setSel({sel:VISIBLE[0]||null,many:VISIBLE.length>1?[...VISIBLE]:null});}
+  };
+  $('[data-new]').onclick=()=>openEdit({id:'new',tab:t.key,type:t.types[0].key,status:'In use',site:'JC Print'});
+  $('[data-customise]')?.addEventListener('click',()=>{const r=selIds().length===1&&REC.find(x=>x.id===route.sel);openCustomise(t.key,(r?r.type:t.types[0].key),null);});
+  const s=$('#tabSearch');s.oninput=()=>{const pos=s.selectionStart;route={...route,q:s.value,page:0};keepScroll(renderTab);const n=$('#tabSearch');n.focus();n.setSelectionRange(pos,pos);};
+}
+function bindPanel(t){
+  const P=$('#panel');
+  P.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openEdit(REC.find(r=>r.id===b.dataset.edit)));
+  P.querySelectorAll('[data-closesel]').forEach(b=>b.onclick=()=>setSel({sel:null,many:null}));
+  P.querySelectorAll('[data-dmore]').forEach(b=>b.onclick=()=>{const r=b.getBoundingClientRect();recMenu(Math.max(8,r.right-250),r.bottom,b.dataset.dmore,t,curGroup(t));});
+  P.querySelector('[data-bclear]')?.addEventListener('click',()=>setSel({sel:null,many:null}));
+  P.querySelectorAll('[data-bst]').forEach(b=>b.onclick=()=>applyRecs(selIds(),r=>{r.status=b.dataset.bst;},`${nm(selIds())} set to ${b.dataset.bst}`));
+  P.querySelector('[data-bassign]')?.addEventListener('click',()=>{const v=P.querySelector('#bHolder').value.trim();if(!v){P.querySelector('#bHolder').focus();return;}applyRecs(selIds(),r=>{r.holder=v;},`Assigned ${nm(selIds())} to ${v}`);});
+  P.querySelector('[data-bdel]')?.addEventListener('click',()=>deleteRecs(selIds()));
+  if(edit&&P.querySelector('[data-save]'))bindEdit();
+}
+
+/* ---------- Editing happens in the side panel: no popup, Save top-right, undo instead of a confirm ---------- */
+let edit=null;
+const DIFFKEYS=d=>Object.keys({...edit.rec,...d}).filter(k=>k!=='id');
+function changedKeys(){if(!edit)return [];const d=edit.draft,r=edit.rec;return DIFFKEYS(d).filter(k=>(d[k]??'')!==(r[k]??''));}
+function dirty(){return !!edit&&(edit.rec.id==='new'?changedKeys().some(k=>!['tab','type','status','site'].includes(k)):changedKeys().length>0);}
+function openEdit(r){
+  if(!r)return;
+  if(edit&&dirty()&&edit.rec!==r){edit.warn=true;if(route.view==='tab')renderPanel();return;}
+  edit={rec:r,draft:{...r}};
+  const sameView=route.view==='tab'&&route.tab===r.tab;
+  route={...route,view:'tab',tab:r.tab,sel:r.id==='new'?null:r.id,many:null};
+  if(sameView)renderPanel();else{czReturn=null;render();}
+  $('#panel [data-f]')?.focus();
+}
+function renderEdit(){if(route.view==='tab')renderPanel();}
+function saveLabel(){const n=changedKeys().length;return edit.rec.id==='new'?'Add':n>1?`Save ${n} changes`:'Save';}
+function fieldInput(f,d){
+  const v=d[f.k]??'',def=f.def;
+  // Short choice lists are radio buttons; long or remembered ones are type-ahead.
+  if(def.kind==='choice'&&(def.options||[]).length<=5)return `<div class="radios" role="radiogroup">${def.options.map(o=>`<label><input type="radio" name="f_${f.k}" value="${esc(o)}" data-f="${f.k}" ${o===v?'checked':''}>${esc(o)}</label>`).join('')}</div>`;
+  const type={date:'date',number:'number',money:'number',phone:'tel'}[def.kind]||'text';
+  const sugg=def.kind==='choice'?def.options:def.remember?[...new Set(REC.map(x=>x[f.k]).filter(Boolean))]:[];
+  return `<input type="${type}" data-f="${f.k}" aria-label="${esc(f.label)}" ${czOn?'tabindex="-1" aria-disabled="true"':''} ${edit&&edit.miss&&edit.miss.includes(f.k)?'aria-invalid="true"':''} value="${esc(v)}" ${def.kind==='money'?'step="0.01" placeholder="RM"':''} ${sugg.length?`list="dl_${f.k}"`:''}>${sugg.length?`<datalist id="dl_${f.k}">${sugg.map(s=>`<option value="${esc(s)}">`).join('')}</datalist>`:''}`;
+}
+function fieldRow(f,d,miss){
+  if(!czOn&&(f.hidden||!shows(f,d)))return '';
+  const when=f.follow?'only when '+Object.entries(f.follow).map(([k,v])=>LIB[k].label+' is '+v).join(', '):'';
+  const label=czOn?`<span class="cz-label" contenteditable="true" role="textbox" aria-label="Rename ${esc(f.label)}" spellcheck="false" data-rename="${f.k}" title="Click to rename for this type">${esc(f.label)}</span>${f.required?'<span class="req"> *</span>':''}<span class="inh">${esc(f.from==='All records'?'every record':'from '+f.from)}${when?' · '+when:''}</span>`:`${esc(f.label)}${f.required?'<span class="req"> *</span>':''}`;
+  const lock=f.k==='name',why='Every record needs a name';
+  const ctl=czOn?`<div class="cz-ctl"><button class="reqbtn ${f.required?'on':''}" data-req="${f.k}" aria-pressed="${!!f.required}" ${lock?`disabled title="${why}"`:`title="Make ${f.required?'optional':'required'}"`}>Required</button><button class="iconbtn ${f.hidden?'':'on'}" data-hide="${f.k}" aria-pressed="${!f.hidden}" aria-label="Show ${esc(f.label)}" ${lock?`disabled title="${why}"`:`title="${f.hidden?'Show':'Hide'} this field"`}>${ic(f.hidden?'eyeoff':'eye','sm')}</button><button class="iconbtn" data-fmore="${f.k}" title="Move, icon, choices, remove" aria-label="More for ${esc(f.label)}">${ic('more','sm')}</button></div>`:'';
+  const bad=miss&&miss.includes(f.k),chg=!czOn&&edit&&edit.rec.id!=='new'&&(d[f.k]??'')!==(edit.rec[f.k]??'');
+  return `<div class="f ${f.hidden?'hiddenf':''} ${f.follow&&!czOn?'follow':''} ${bad?'missing':''} ${chg?'changed':''}" data-fk="${f.k}" ${czOn?'draggable="true"':''}>${czOn?`<span class="grip" title="Drag to reorder">${ic('grip','sm')}</span>`:''}${ic(f.def.icon)}<span class="fl">${label}</span>${fieldInput(f,d)}${ctl}${bad?'<span class="need">Fill this in to save</span>':''}</div>`;
+}
+const fsSections=(fs,t,y)=>[['Basics',fs.filter(f=>BASE.includes(f.k)),null,'Every record has these'],[t.label+' details',fs.filter(f=>!BASE.includes(f.k)&&f.from===t.label),'tab','Every type in '+t.label+' has these'],[y.label+' details',fs.filter(f=>!BASE.includes(f.k)&&f.from===y.label),'type','Only '+y.label.toLowerCase()]];
+function editHtml(){
+  const d=edit.draft,t=tabOf(d.tab),y=typeOf(d.tab,d.type),fs=fieldsFor(d.tab,d.type),isNew=edit.rec.id==='new';
+  const secs=fsSections(fs,t,y).filter(s=>s[1].some(f=>!f.hidden));
+  return `<div class="dhead"><div style="min-width:0;flex:1"><h2>${esc(isNew?'New '+y.label.toLowerCase():d.name||'Untitled')}</h2><small class="muted">${isNew?'Not added yet':'Editing · '+edit.rec.id}</small></div>
+   <div class="acts">${isAdmin()?`<button class="iconbtn" data-czquick title="Customise the ${esc(y.label)} form (admin)" aria-label="Customise this form">${ic('settings')}</button>`:''}<button class="btn sm" data-cancel>${dirty()?'Discard':'Cancel'}</button><button class="btn primary sm" data-save>${ic('check','sm')}${saveLabel()}</button></div></div>
+   ${edit.warn?`<div class="pwarn" role="alert">${ic('alert','sm')}<span>Save or discard the changes to ${esc(d.name||'this record')} first.</span></div>`:''}
+   <div class="pform">
+    <div class="fsec"><div class="f">${ic(y.icon)}<span class="fl">Type</span><div class="radios">${t.types.map(x=>`<label><input type="radio" name="f_type" value="${x.key}" data-type ${x.key===d.type?'checked':''}>${esc(x.label)}</label>`).join('')}</div></div></div>
+    ${secs.map(([title,list])=>`<div class="fsec"><h3>${esc(title)}</h3>${list.map(f=>fieldRow(f,d,edit.miss)).join('')}</div>`).join('')}
+   </div>`;
+}
+function bindEdit(){
+  const d=edit.draft,P=$('#panel'),fs=fieldsFor(d.tab,d.type);
+  P.querySelector('[data-cancel]').onclick=discardEdit;
+  P.querySelector('[data-save]').onclick=saveEdit;
+  P.querySelector('[data-czquick]')?.addEventListener('click',()=>openCustomise(d.tab,d.type,edit));
+  P.querySelectorAll('[data-type]').forEach(el=>el.onchange=()=>{d.type=el.value;renderPanel();});
+  P.querySelectorAll('[data-f]').forEach(el=>{const upd=()=>{d[el.dataset.f]=el.value;edit.warn=false;if(edit.miss&&el.value)edit.miss=edit.miss.filter(k=>k!==el.dataset.f);
+    if(fs.some(f=>f.follow&&f.follow[el.dataset.f])){renderPanel();return;}
+    const row=el.closest('.f');row?.classList.toggle('changed',edit.rec.id!=='new'&&(d[el.dataset.f]??'')!==(edit.rec[el.dataset.f]??''));
+    P.querySelector('[data-save]').innerHTML=ic('check','sm')+saveLabel();P.querySelector('[data-cancel]').textContent=dirty()?'Discard':'Cancel';};
+    el.addEventListener(el.type==='radio'?'change':'input',upd);});
+}
+function discardEdit(){
+  if(!edit)return;const was=edit,lost=dirty();edit=null;renderPanel();
+  if(lost)toast(`Discarded changes to ${was.draft.name||'the new record'}`,()=>{edit={...was,warn:false};renderPanel();});
+}
+/* ---------- Customise fields: its own page, not tied to any asset ---------- */
+// Opening from the edit popup keeps the draft; Done returns to exactly where it started.
+function openCustomise(tab,type,fromEdit){czReturn={route:{...route},edit:fromEdit,y:scrollY};edit=null;route={view:'customise',tab,ctype:type};render();scrollTo(0,0);}
+function closeCustomise(){const r=czReturn;czReturn=null;if(r){route=r.route;edit=r.edit;if(edit&&!typeOf(edit.draft.tab,edit.draft.type))edit.draft.type=tabOf(edit.draft.tab).types[0].key;}else route={view:'tab',tab:route.tab};render();scrollTo(0,r?r.y:0);}
+function renderCustomise(){
+  const t=tabOf(route.tab);if(!typeOf(t.key,route.ctype))route.ctype=t.types[0].key;
+  const y=typeOf(t.key,route.ctype),fs=fieldsFor(t.key,y.key),fromEdit=czReturn&&czReturn.edit;
+  const own=x=>x.fields.length;
+  $('#view').innerHTML=`
+  <div class="pagerow"><div class="title"><div class="crumb">${ic(t.icon,'sm')}${esc(t.label)} ${ic('chev','sm')} Customise fields</div><h1>${esc(y.label)} form</h1></div>
+   <div class="acts"><button class="btn" data-undo ${undoStack.length?'':'disabled'} title="${esc(undoStack.length?'Undo: '+undoStack[undoStack.length-1].msg:'Nothing to undo')}">${ic('undo')}Undo</button><button class="btn primary" data-czdone>${ic('check')}${fromEdit?'Back to the form':'Done'}</button></div></div>
+  <div class="czstatus">${ic('check','sm')}<span>Changes apply to every ${esc(y.label.toLowerCase())} straight away and save on their own. Records keep their values.${lastChange?` Last change: <b>${esc(lastChange)}</b>`:''}</span></div>
+  <div class="czpage">
+   <nav class="card czrail" aria-label="Types"><h4>Types in ${esc(t.label)}</h4>
+    ${t.types.map(x=>`<button class="ty ${x.key===y.key?'on':''}" data-ctype="${x.key}">${ic(x.icon)}<span>${esc(x.label)}</span><small>${own(x)?'+'+own(x)+' fields':''}</small></button>`).join('')}
+    <button class="addfield" data-addtype>${ic('plus','sm')}Add type</button>
+    <button class="addfield" data-addtab style="margin-top:14px">${ic('plus','sm')}New tab</button></nav>
+   <div class="czform cz">${fsSections(fs,t,y).map(([title,list,lvl,note])=>`<div class="card fsec"><h3>${esc(title)}<small>${esc(note)} · ${list.filter(f=>!f.hidden).length} shown</small></h3>${list.map(f=>fieldRow(f,{})).join('')}${lvl?`<button class="addfield" data-addfield="${lvl}">${ic('plus','sm')}Add fields ${lvl==='tab'?'for every type in '+esc(t.label):'only for '+esc(y.label.toLowerCase())}</button>`:''}</div>`).join('')}</div>
+  </div>`;
+  bindCz(fs,t,y);
+}
+function bindCz(fs,t,y){
+  const V=$('#view'),s=st(t.key,y.key);
+  V.querySelector('[data-czdone]').onclick=closeCustomise;
+  V.querySelector('[data-undo]').onclick=restore;
+  V.querySelectorAll('[data-ctype]').forEach(b=>b.onclick=()=>{route={...route,ctype:b.dataset.ctype};render();});
+  V.querySelector('[data-addtype]').onclick=e=>newTypePop(e.currentTarget,t);
+  V.querySelector('[data-addtab]').onclick=e=>newTabPop(e.currentTarget);
+  V.querySelectorAll('[data-req]').forEach(b=>b.onclick=()=>{const k=b.dataset.req;change(`${fs.find(f=>f.k===k).label} made ${s.required[k]?'optional':'required'}`,()=>{s.required[k]=s.required[k]?0:1;});});
+  V.querySelectorAll('[data-hide]').forEach(b=>b.onclick=()=>{const k=b.dataset.hide;change(`${fs.find(f=>f.k===k).label} ${s.hidden[k]?'shown':'hidden'}`,()=>{s.hidden[k]=s.hidden[k]?0:1;});});
+  V.querySelectorAll('[data-rename]').forEach(el=>{el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();el.blur();}if(e.key==='Escape'){el.textContent=fs.find(f=>f.k===el.dataset.rename).label;el.blur();}};el.onblur=()=>{const k=el.dataset.rename,v=el.textContent.trim(),cur=fs.find(f=>f.k===k).label;if(v&&v!==cur)change(`Renamed ${cur} to ${v}`,()=>{s.labels[k]=v;});else el.textContent=cur;};});
+  V.querySelectorAll('[data-fmore]').forEach(b=>b.onclick=()=>fieldMorePop(b,b.dataset.fmore));
+  V.querySelectorAll('[data-addfield]').forEach(b=>b.onclick=()=>addFieldDialog(b.dataset.addfield));
+  let drag=null;
+  V.querySelectorAll('.f[draggable]').forEach(el=>{
+    el.ondragstart=()=>{drag=el.dataset.fk;el.classList.add('dragging');};
+    el.ondragend=()=>{el.classList.remove('dragging');V.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));};
+    el.ondragover=e=>{e.preventDefault();el.classList.add('over');};el.ondragleave=()=>el.classList.remove('over');
+    el.ondrop=e=>{e.preventDefault();const to=el.dataset.fk;if(!drag||drag===to)return;const order=fs.map(f=>f.k).filter(k=>k!==drag);order.splice(order.indexOf(to),0,drag);change(`Moved ${LIB[drag].label}`,()=>{s.order=order;});};
+  });
+}
+// Save is the final action: no confirm popup. The panel marks what changed and Undo can take it back.
+function saveEdit(){
+  const d=edit.draft,r=edit.rec,isNew=r.id==='new',fs=fieldsFor(d.tab,d.type);
+  const miss=fs.filter(f=>f.required&&!f.hidden&&shows(f,d)&&!d[f.k]);
+  if(miss.length){edit.miss=miss.map(f=>f.k);renderPanel();$(`#panel [data-f="${miss[0].k}"]`)?.focus();return;}
+  if(!dirty()){edit=null;renderPanel();return;}
+  const before=JSON.stringify(r),n=changedKeys().length;
+  if(isNew){d.id='R'+Date.now().toString().slice(-4);REC.push(d);}else Object.assign(r,d);
+  const id=isNew?d.id:r.id;edit=null;route={...route,sel:id,many:null};
+  keepScroll(renderTab);savedPulse();
+  toast(isNew?`Added ${d.name||''}`:`Saved ${n} change${n===1?'':'s'} to ${r.name}`,()=>{if(isNew){REC.splice(REC.indexOf(d),1);route={...route,sel:null};}else Object.assign(r,JSON.parse(before));savedPulse();keepScroll(renderTab);});
+}
+
+/* ---------- Popovers: add field, field options, new type/tab ---------- */
+function popAt(anchor,html){
+  $('.pop')?.remove();const p=document.createElement('div');p.className='pop';p.innerHTML=html;document.body.append(p);
+  const b=anchor.getBoundingClientRect(),h=p.offsetHeight;p.style.left=Math.max(8,Math.min(b.left,innerWidth-308))+'px';p.style.top=(b.bottom+6+h<innerHeight?b.bottom+6:Math.max(8,b.top-h-6))+'px';
+  setTimeout(()=>document.addEventListener('pointerdown',function off(e){if(!p.contains(e.target)){p.remove();document.removeEventListener('pointerdown',off);}}),0);return p;
+}
+function addFieldDialog(lvl){
+  const t=tabOf(route.tab),y=typeOf(t.key,route.ctype),on=new Set(fieldsFor(t.key,y.key).map(f=>f.k));
+  let target=lvl,pick=new Set(),q='';
+  const home=k=>{const tb=SCHEMA.tabs.find(x=>x.fields.includes(k)||x.types.some(z=>z.fields.includes(k)));return tb?tb.label:'Not used yet';};
+  const L=document.createElement('div');L.className='scrim';L.style.zIndex=60;document.body.append(L);
+  const close=()=>L.remove();
+  const draw=()=>{
+    const groups={};Object.entries(LIB).filter(([k])=>!BASE.includes(k)).filter(([,d])=>!q||d.label.toLowerCase().includes(q)).forEach(([k,d])=>{(groups[home(k)]=groups[home(k)]||[]).push([k,d]);});
+    const order=[t.label,...SCHEMA.tabs.map(x=>x.label).filter(l=>l!==t.label),'Not used yet'].filter(g=>groups[g]);
+    L.innerHTML=`<div class="dialog wide" role="dialog" aria-modal="true" aria-label="Add fields">
+     <div class="dlg-head"><span style="width:40px;height:40px;border-radius:10px;background:var(--brand-soft);display:grid;place-items:center">${ic('plus')}</span><div><h2>Add fields to the ${esc(y.label)} form</h2><small class="muted">Pick as many as you need. Each field means the same thing everywhere it is used.</small></div>
+      <div class="acts"><button class="btn" data-x>Cancel</button><button class="btn primary" data-ok ${pick.size?'':'disabled'}>${ic('check')}Add ${pick.size||''} field${pick.size===1?'':'s'}</button></div></div>
+     <div class="dlg-tools"><div class="search"><svg class="ico"><use href="#i-search"/></svg><input id="libq" aria-label="Find a field" placeholder="Find a field" value="${esc(q)}"></div>
+      <div class="seg" role="radiogroup" aria-label="Add to"><span class="lbl">Add to</span><button role="radio" aria-checked="${target==='type'}" class="${target==='type'?'on':''}" data-tg="type">Only ${esc(y.label.toLowerCase())}</button><button role="radio" aria-checked="${target==='tab'}" class="${target==='tab'?'on':''}" data-tg="tab">Every type in ${esc(t.label)}</button></div></div>
+     <div class="dlg-body"><div class="addf">
+      <div class="libcols">${order.map(g=>`<h4>${esc(g===t.label?'Used in '+g:g==='Not used yet'?g:'From '+g)}</h4>${groups[g].sort((a,b)=>a[1].label.localeCompare(b[1].label)).map(([k,d])=>on.has(k)?`<button class="lib" disabled title="Already on this form">${ic('check')}<span class="lt">${esc(d.label)}</span></button>`:`<button class="lib ${pick.has(k)?'on':''}" data-pick="${k}" aria-pressed="${pick.has(k)}" title="${esc(K[d.kind])}">${ic(pick.has(k)?'check':d.icon)}<span class="lt">${esc(d.label)}</span></button>`).join('')}`).join('')||'<div class="empty">No field called that. Make it on the right.</div>'}</div>
+      <div class="card newcard"><h3>New field</h3><input type="text" id="nfLabel" aria-label="New field name" placeholder="Field name, e.g. Asset tag" value="${esc(q&&!Object.values(LIB).some(d=>d.label.toLowerCase()===q)?q:'')}">
+       <div class="radios">${Object.entries(K).map(([k,l],i)=>`<label><input type="radio" name="nfKind" value="${k}" ${i===0?'checked':''}>${l}</label>`).join('')}</div>
+       <label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="nfRem" checked class="cbox"> Remember typed values</label>
+       <button class="btn sm" id="nfAdd">${ic('plus','sm')}Make it and pick it</button></div>
+     </div></div></div>`;
+    L.querySelector('[data-x]').onclick=close;
+    L.onclick=e=>{if(e.target===L)close();};
+    L.querySelectorAll('[data-tg]').forEach(b=>b.onclick=()=>{target=b.dataset.tg;draw();});
+    L.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{const k=b.dataset.pick;pick.has(k)?pick.delete(k):pick.add(k);draw();});
+    const qi=L.querySelector('#libq');qi.oninput=()=>{const p=qi.selectionStart;q=qi.value.toLowerCase();draw();const n=L.querySelector('#libq');n.focus();n.setSelectionRange(p,p);};
+    L.querySelector('#nfAdd').onclick=()=>{const l=L.querySelector('#nfLabel').value.trim();if(!l){L.querySelector('#nfLabel').focus();return;}const kind=L.querySelector('[name=nfKind]:checked').value,k='cf_'+l.toLowerCase().replace(/\W+/g,'_');LIB[k]={label:l,icon:KICON[kind],kind,remember:L.querySelector('#nfRem').checked,options:kind==='choice'?['Option 1']:undefined};pick.add(k);q='';draw();};
+    L.querySelector('[data-ok]').onclick=()=>{const keys=[...pick],to=target==='tab'?t:y;close();change(`Added ${keys.map(k=>LIB[k].label).join(', ')} to ${to.label}`,()=>{to.fields.push(...keys);});};
+  };
+  draw();L.querySelector('#libq').focus();
+}
+const ICONS=['tag','hash','barcode','calendar','money','user','users','pin','building','phone','smartphone','sim','key','lock','card','door','car','globe','mail','store','wifi','box','pen','tool','printer','laptop','desktop','cpu','memory','drive','network','camera','shield','signal','layers','link','clock','text','alert','toggle','eye','folder'];
+function fieldMorePop(anchor,k){
+  const d=LIB[k],used=BASE.includes(k)?['every record']:SCHEMA.tabs.flatMap(t=>[...t.fields.includes(k)?[t.label]:[],...t.types.filter(y=>y.fields.includes(k)).map(y=>y.label)]);
+  const p=popAt(anchor,`<h4>${esc(d.label)}</h4><div style="padding:0 8px 6px;font-size:13px" class="muted">${K[d.kind]} · used in ${esc(used.join(', '))}. Icon and kind are shared everywhere so the data stays consistent.</div>
+   <div style="display:flex;gap:6px;padding:0 8px 6px"><button class="btn sm" data-mv="-1">Move up</button><button class="btn sm" data-mv="1">Move down</button></div>
+   <h4>Icon</h4><div class="icongrid">${ICONS.map(n=>`<button class="iconbtn ${n===d.icon?'on':''}" data-icon="${n}" title="${n}">${ic(n,'sm')}</button>`).join('')}</div>
+   ${d.kind==='choice'?`<h4>Choices</h4><div class="newf" style="border:0;margin:0">${(d.options||[]).map((o,i)=>`<div style="display:flex;gap:6px"><input data-opt="${i}" value="${esc(o)}" style="flex:1"><button class="iconbtn" data-optdel="${i}" title="Remove choice">${ic('x','sm')}</button></div>`).join('')}<button class="btn sm" data-optadd>${ic('plus','sm')}Add choice</button></div>`:''}
+   ${BASE.includes(k)?'':`<button class="opt" data-archive style="color:var(--red)">${ic('eyeoff')}Remove from this form<small>values kept</small></button>`}`);
+  p.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const fs=fieldsFor(route.tab,route.ctype),order=fs.map(f=>f.k),i=order.indexOf(k),j=i+ +b.dataset.mv;if(j<0||j>=order.length)return;order.splice(i,1);order.splice(j,0,k);p.remove();change(`Moved ${d.label} ${+b.dataset.mv<0?'up':'down'}`,()=>{st(route.tab,route.ctype).order=order;});$(`[data-fmore="${k}"]`)?.focus();});
+  p.querySelectorAll('[data-icon]').forEach(b=>b.onclick=()=>{p.remove();change(`Icon changed for ${d.label} everywhere`,()=>{d.icon=b.dataset.icon;});});
+  p.querySelectorAll('[data-opt]').forEach(el=>el.onchange=()=>change('Choice renamed',()=>{d.options[+el.dataset.opt]=el.value;}));
+  p.querySelectorAll('[data-optdel]').forEach(b=>b.onclick=()=>{p.remove();change('Choice removed. Records using it keep their value',()=>{d.options.splice(+b.dataset.optdel,1);});});
+  p.querySelector('[data-optadd]')?.addEventListener('click',()=>{p.remove();change('Choice added',()=>{d.options.push('New choice');});});
+  p.querySelector('[data-archive]')?.addEventListener('click',()=>{p.remove();const y=typeOf(route.tab,route.ctype),t=tabOf(route.tab);change(`${d.label} removed from ${y.fields.includes(k)?y.label:t.label}. Saved values are kept`,()=>{if(y.fields.includes(k))y.fields=y.fields.filter(x=>x!==k);else t.fields=t.fields.filter(x=>x!==k);});});
+}
+function newTypePop(anchor,t){
+  const p=popAt(anchor,`<h4>New type in ${esc(t.label)}</h4><div class="newf" style="border:0;margin:0"><input id="ntLabel" placeholder="e.g. Projector"><button class="btn primary sm" id="ntAdd">${ic('plus','sm')}Add type</button><div class="muted" style="font-size:13px">It starts with the ${esc(t.label)} fields. Edit one to add its own.</div></div>`);
+  p.querySelector('#ntLabel').focus();
+  p.querySelector('#ntAdd').onclick=()=>{const l=p.querySelector('#ntLabel').value.trim();if(!l)return;p.remove();const key='t'+Date.now();route={...route,ctype:key};change(`${l} added to ${t.label}`,()=>{t.types.push({key,label:l,icon:t.icon,fields:[]});});};
+}
+function newTabPop(anchor){
+  const p=popAt(anchor,`<h4>New tab</h4><div class="newf" style="border:0;margin:0"><input id="nbLabel" placeholder="e.g. Furniture"><button class="btn primary sm" id="nbAdd">${ic('plus','sm')}Add tab</button></div>`);
+  p.querySelector('#nbLabel').focus();
+  p.querySelector('#nbAdd').onclick=()=>{const l=p.querySelector('#nbLabel').value.trim();if(!l)return;p.remove();const key='tab'+Date.now();route={view:'customise',tab:key,ctype:'general'};change(`${l} tab added`,()=>{SCHEMA.tabs.push({key,label:l,icon:'box',fields:[],groups:['type','holder','site','status'],types:[{key:'general',label:'General',icon:'box',fields:[]}]});});};
+}
+
+/* ---------- Settings ---------- */
+const PERMS=[['view','See assets'],['add','Add assets'],['edit','Edit assets'],['move','Move and assign'],['retire','Retire, delete and restore'],['bills','See bills and account numbers'],['accounts','See account logins'],['customise','Customise fields, types and tabs'],['choices','Edit remembered choices'],['users','Manage users and roles'],['export','Export and reports'],['log','See admin activity']];
+let ROLES=[{n:'Guest',p:['view','add']},{n:'Staff',p:['view','add','edit','move','export']},{n:'Admin',p:PERMS.map(p=>p[0])}];
+let sset='fields';
+function renderSettings(){
+  const sec={fields:['Field library','layers'],perms:['Roles & permissions','shield'],choices:['Remembered choices','choice'],users:['Users','users'],log:['Admin activity','clock']};
+  let body='',acts='';
+  if(sset==='fields'){const rows=Object.entries(LIB);body=`<p class="muted" style="margin:0 0 12px">Every field is defined once and reused, so it means the same thing everywhere. To change a form, open its tab and press Customise fields.</p><div class="card" style="overflow:auto"><table class="tbl"><thead><tr><th>Field</th><th>Kind</th><th>Used in</th><th class="c">Remembers values</th></tr></thead><tbody>${rows.map(([k,d])=>{const used=BASE.includes(k)?['Every record']:SCHEMA.tabs.flatMap(t=>[...t.fields.includes(k)?[t.label]:[],...t.types.filter(y=>y.fields.includes(k)).map(y=>y.label)]);return `<tr><td><span style="display:inline-flex;gap:8px;align-items:center">${ic(d.icon)}${esc(d.label)}</span></td><td class="muted">${K[d.kind]}</td><td class="muted">${esc(used.join(', ')||'Not used')}</td><td class="c">${d.remember||d.kind==='choice'?ic('check','sm'):'—'}</td></tr>`;}).join('')}</tbody></table></div>`;}
+  if(sset==='perms'){acts=`<button class="btn" data-addrole>${ic('plus')}Add role</button>`;body=`<p class="muted" style="margin:0 0 12px">Tick what each role can do. Pages a role can't use are hidden, and the server refuses the action.</p><div class="card" style="overflow:auto"><table class="tbl"><thead><tr><th>Permission</th>${ROLES.map(r=>`<th class="c">${esc(r.n)}</th>`).join('')}</tr></thead><tbody>${PERMS.map(([k,l])=>`<tr><td>${esc(l)}</td>${ROLES.map((r,i)=>`<td class="c"><input type="checkbox" class="cbox" data-perm="${i}:${k}" ${r.p.includes(k)?'checked':''} ${r.n==='Admin'&&['users','customise'].includes(k)?'disabled title="Admin always keeps this, so nobody is locked out"':''}></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;}
+  if(sset==='choices'){const rem=Object.entries(LIB).filter(([,d])=>d.remember||d.kind==='choice');body=`<p class="muted" style="margin:0 0 12px">Values people typed are remembered and suggested next time. Rename, merge or hide them here.</p><div class="card" style="overflow:auto"><table class="tbl"><thead><tr><th>Field</th><th>Values</th></tr></thead><tbody>${rem.map(([k,d])=>{const vals=[...new Set([...(d.options||[]),...REC.map(r=>r[k]).filter(Boolean)])];return `<tr><td><span style="display:inline-flex;gap:8px;align-items:center">${ic(d.icon)}${esc(d.label)}</span></td><td>${vals.slice(0,8).map(v=>`<span class="tag" style="margin:2px">${esc(v)}</span>`).join('')}${vals.length>8?` <span class="muted">+${vals.length-8}</span>`:''}${!vals.length?'<span class="muted">Nothing yet</span>':''}</td></tr>`;}).join('')}</tbody></table></div>`;}
+  if(sset==='users'){acts=`<button class="btn">${ic('plus')}Add user</button>`;body=`<div class="card"><table class="tbl"><thead><tr><th>Name</th><th>Role</th><th>Status</th></tr></thead><tbody>${[['Ahmad Fahmi','Admin','Active'],['Aina','Staff','Active'],['Ravi','Staff','Active'],['Front desk','Guest','Active'],['Former intern','Staff','Disabled']].map(u=>`<tr><td>${esc(u[0])}</td><td>${esc(u[1])}</td><td><span class="status ${u[2]==='Active'?'st-ok':'st-idle'}">${u[2]}</span></td></tr>`).join('')}</tbody></table></div>`;}
+  if(sset==='log')body=`<p class="muted" style="margin:0 0 12px">Every settings change: who, when and what. Each one can be undone.</p><div class="card"><table class="tbl"><tbody>${[['Today 10:41','Ahmad Fahmi','Renamed Holder → Issued to (Access keys)'],['Today 10:39','Ahmad Fahmi','Made Plan required (Phone line)'],['Yesterday','Ahmad Fahmi','Added type Tablet to Mobile'],['12 Dec','Ahmad Fahmi','Added field Toner / ink to Printer / MFP']].map(x=>`<tr><td class="muted" style="white-space:nowrap">${x[0]}</td><td>${x[1]}</td><td>${esc(x[2])}</td><td><button class="btn sm">${ic('undo','sm')}Undo</button></td></tr>`).join('')}</tbody></table></div>`;
+  $('#view').innerHTML=`<div class="pagerow"><div class="title"><h1>Settings</h1></div><div class="acts">${acts}</div></div><div class="settings"><nav class="card srail">${Object.entries(sec).map(([k,[l,i]])=>`<button class="${k===sset?'on':''}" data-sset="${k}">${ic(i)}${l}</button>`).join('')}</nav><div class="sbody card"><h2 style="margin-bottom:6px">${sec[sset][0]}</h2>${body}</div></div>`;
+  $$('[data-sset]').forEach(b=>b.onclick=()=>{sset=b.dataset.sset;render();});
+  $$('[data-perm]').forEach(c=>c.onchange=()=>{const [i,k]=c.dataset.perm.split(':'),r=ROLES[+i];change(`${r.n}: ${PERMS.find(p=>p[0]===k)[1]} ${c.checked?'allowed':'removed'}`,()=>{r.p=c.checked?[...r.p,k]:r.p.filter(x=>x!==k);});});
+  $('[data-addrole]')?.addEventListener('click',()=>change('Role “Supervisor” added',()=>{ROLES.splice(2,0,{n:'Supervisor',p:['view','add','edit','move','bills','export']});}));
+}
+
+/* ---------- Render ---------- */
+function render(){
+  czOn=route.view==='customise';
+  keepScroll(()=>{
+    renderNav();
+    if(route.view==='tab')renderTab();else if(route.view==='settings')renderSettings();else if(czOn)renderCustomise();else renderHome();
+  });
+  // Only buttons that name a page go to it.
+  $$('[data-go]').forEach(b=>b.onclick=()=>{const [v,t]=b.dataset.go.split(':');if(edit&&dirty()&&route.view==='tab'){edit.warn=true;renderPanel();return;}edit=null;czReturn=null;route={view:v,tab:t||route.tab};render();scrollTo(0,0);});
+}
+$('#conn').onclick=e=>{const p=popAt(e.currentTarget,`<h4>Connection</h4><div style="padding:0 8px 8px;font-size:14px;display:grid;gap:6px">
+  <div class="kv" style="grid-template-columns:20px 110px 1fr">${ic(NET.online?'wifi':'alert','sm')}<span class="k">Status</span><span class="v">${NET.online?'Online':'Offline'}</span></div>
+  <div class="kv" style="grid-template-columns:20px 110px 1fr">${ic('clock','sm')}<span class="k">Last synced</span><span class="v">${NET.synced} today</span></div>
+  <div class="kv" style="grid-template-columns:20px 110px 1fr">${ic('layers','sm')}<span class="k">Waiting to send</span><span class="v">${NET.waiting||'Nothing'}</span></div>
+  <span class="muted">${NET.online?'Your work saves to the JCP server as you go.':'Keep working. Changes wait on this computer and send on their own when you are back online.'}</span></div>
+  <button class="opt" data-sim>${ic(NET.online?'eyeoff':'wifi')}${NET.online?'Show offline (mockup only)':'Back online (mockup only)'}</button>`);
+  p.style.left=Math.max(8,e.currentTarget.getBoundingClientRect().right-300)+'px';
+  p.querySelector('[data-sim]').onclick=()=>{NET.online=!NET.online;if(NET.online&&NET.waiting){NET.waiting=0;p.remove();savedPulse();return;}p.remove();renderConn();};};
+$('#avatar').onclick=e=>{const p=popAt(e.currentTarget,`<h4>Ahmad Fahmi</h4><div style="padding:0 8px 8px" class="muted">See the app as another role (mockup only). Staff don't see Customise fields or the form settings button.</div>${['Admin','Staff'].map(r=>`<button class="opt" data-role="${r}">${ic(r===ROLE?'check':'user')}${r}</button>`).join('')}`);
+  p.style.left=Math.max(8,e.currentTarget.getBoundingClientRect().right-300)+'px';
+  p.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{ROLE=b.dataset.role;p.remove();if(!isAdmin()&&czOn){czReturn=null;route={view:'tab',tab:route.tab};}render();});};
+// Scan is app-wide: it finds the record wherever it lives.
+$('#scanBtn').onclick=()=>{
+  const L=document.createElement('div');L.className='scrim';L.style.zIndex=60;document.body.append(L);
+  L.innerHTML=`<div class="dialog sm" role="dialog" aria-modal="true" aria-label="Scan"><div class="dlg-head">${ic('scan','lg')}<div><h2>Scan</h2><small class="muted">Barcode, serial label, key tag or SIM card</small></div><div class="acts"><button class="btn" data-x>Cancel</button></div></div>
+   <div class="dlg-body"><div class="cam">Point the camera at the code</div>
+    <div class="scanrow"><input id="scanq" aria-label="Type the code" placeholder="Or type the code"><button class="btn primary" data-find>Find</button></div>
+    <div class="scanmsg muted">Try a sample: <a href="#" data-s="PF3K9A1">PF3K9A1</a> · <a href="#" data-s="K-11">K-11</a> · <a href="#" data-s="012-606 3832">012-606 3832</a></div></div></div>`;
+  const close=()=>L.remove();L.querySelector('[data-x]').onclick=close;L.onclick=e=>{if(e.target===L)close();};
+  const find=v=>{v=v.trim().toLowerCase();if(!v)return;const r=REC.find(x=>Object.values(x).some(y=>String(y).toLowerCase()===v));
+    if(!r){L.querySelector('.scanmsg').innerHTML=`Nothing has <b>${esc(v)}</b> yet. <a href="#" data-addnew>Add it as a new asset</a>`;L.querySelector('[data-addnew]').onclick=ev=>{ev.preventDefault();close();openEdit({id:'new',tab:'devices',type:'laptop',status:'In use',site:'JC Print',serial:v.toUpperCase()});};return;}
+    close();czReturn=null;route={view:'tab',tab:r.tab,sel:r.id,q:r.name};render();};
+  L.querySelector('[data-find]').onclick=()=>find(L.querySelector('#scanq').value);
+  L.querySelector('#scanq').onkeydown=e=>{if(e.key==='Enter')find(e.target.value);};
+  L.querySelectorAll('[data-s]').forEach(a=>a.onclick=e=>{e.preventDefault();L.querySelector('#scanq').value=a.dataset.s;find(a.dataset.s);});
+  L.querySelector('#scanq').focus();
+};
+renderConn();
+render();
+addEventListener('scroll',()=>{const p=$('.pop.menu');if(p)p.remove();},{passive:true});
+document.addEventListener('keydown',e=>{
+  if(e.key==='s'&&(e.ctrlKey||e.metaKey)&&edit&&route.view==='tab'){e.preventDefault();saveEdit();return;}
+  if(e.key!=='Escape')return;
+  if(e.target.matches&&e.target.matches('[contenteditable]'))return;
+  const pop=$('.pop');if(pop){pop.remove();return;}
+  const extra=[...document.querySelectorAll('body>.scrim')].pop();if(extra){extra.remove();return;}
+  if(edit&&route.view==='tab'){discardEdit();return;}
+  if(route.view==='tab'&&selIds().length){setSel({sel:null,many:null});}
+});
+</script>
+</body>
+</html>
