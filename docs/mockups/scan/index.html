@@ -1,0 +1,1079 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AssetHub scan simulation</title>
+<style>
+:root{
+  --ink:#202530;--ink-2:#3b4252;--muted:#6b7180;--line:#e4e1d8;--paper:#f7f6f2;--card:#fff;--brand:#fdb813;--brand-soft:#fff4d6;
+  --green:#1e7d4f;--green-bg:#e6f4ec;--amber:#a85208;--amber-bg:#fdf0e3;--red:#c62828;--red-bg:#fdecea;--blue:#2f5fa7;--blue-bg:#eaf0f9;
+  --ok-dark:#4ade80;--cam:#0e1116;
+  --head:Poppins,Inter,system-ui,sans-serif;--body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:15px/1.45 var(--body);color:var(--ink);background:#e9e6dd;display:flex;gap:28px;justify-content:center;align-items:flex-start;padding:24px;min-height:100vh}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* phone frame (simulation only) */
+.phone{width:390px;height:800px;border-radius:46px;background:#000;padding:10px;box-shadow:0 24px 60px rgba(0,0,0,.28);flex:none}
+.screen{position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden;background:var(--cam);color:#fff;isolation:isolate}
+
+/* ---------- camera ---------- */
+.scene{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 35%,#4a4f57 0,#24282e 55%,#111418 100%);transition:filter .3s}
+.scene.lit{filter:brightness(1.3)}
+.scene.frozen{filter:brightness(.7) saturate(.8)}
+.scene.blur .lab{filter:blur(2.6px)}
+.lab{position:absolute;left:46px;right:46px;top:20%;background:#f2f0ea;color:#111;border-radius:6px;padding:10px 12px;font:11px/1.35 Arial,Helvetica,sans-serif;box-shadow:0 8px 20px rgba(0,0,0,.55);transform:rotate(-1.5deg)}
+.lab b{font-size:14px}
+.lab .row{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.lab i{display:block;font:10px ui-monospace,Consolas,monospace;text-align:center;font-style:normal;letter-spacing:.06em}
+.bc{height:30px;margin:4px 6px 1px;background:repeating-linear-gradient(90deg,#111 0 2px,transparent 2px 3px,#111 3px 4px,transparent 4px 6px,#111 6px 9px,transparent 9px 10px,#111 10px 11px,transparent 11px 13px)}
+.bc.sm{height:22px}
+.qr{float:right;width:50px;height:50px;margin:0 0 4px 8px;background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/10px 10px;outline:4px solid #fff}
+.tagl{left:70px;right:70px;top:24%;padding:0 0 8px;overflow:hidden;text-align:center;background:#fff}
+.tagl .band{background:var(--brand);font:700 10px Arial;letter-spacing:.12em;padding:4px}
+.tagl b{display:block;font-size:18px;margin:6px 0 0}
+.tagl small{font-size:9px;color:#555}
+.frame{position:absolute;left:24px;right:24px;top:15%;height:41%;border-radius:22px;box-shadow:0 0 0 2000px rgba(6,8,12,.5);pointer-events:none}
+.frame::before{content:"";position:absolute;inset:0;border-radius:22px;border:2px solid rgba(255,255,255,.75);transition:border-color .15s}
+.frame.hit::before{border-color:var(--ok-dark);border-width:3px}
+.boxes{position:absolute;inset:0;pointer-events:none}
+.box{position:absolute;border:3px solid var(--brand);border-radius:7px;animation:pop .18s ease-out}
+.box.ok{border-color:var(--ok-dark);background:rgba(74,222,128,.12)}
+.box.skip{border:2px dashed rgba(255,255,255,.7)}
+.box span{position:absolute;left:-3px;bottom:calc(100% + 4px);white-space:nowrap;font:600 12px/1 var(--body);background:var(--brand);color:#2b1f00;padding:5px 8px;border-radius:6px}
+.box.ok span{background:var(--ok-dark);color:#062712}
+.box.skip span{background:rgba(0,0,0,.75);color:#fff}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.flash.go{animation:flash .28s ease-out}
+.ctop{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:40px 12px 8px;z-index:2}
+.cbtn{width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;display:grid;place-items:center;flex:none}
+.cbtn[aria-pressed=true]{background:#fff;color:#111}
+.purpose{flex:1;min-width:0;text-align:center;font:600 15px/1.2 var(--head);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.purpose small{display:block;font:400 12.5px/1.3 var(--body);opacity:.9;margin-top:2px}
+.netchip{position:absolute;top:96px;left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:center;background:rgba(0,0,0,.65);padding:6px 12px;border-radius:999px;font-size:12.5px;white-space:nowrap;z-index:2}
+.hint{position:absolute;top:calc(56% + 14px);left:16px;right:16px;margin:0;text-align:center;transition:opacity .15s;z-index:2}
+.hint span{display:inline-block;background:rgba(0,0,0,.66);padding:8px 14px;border-radius:999px;font-weight:500;font-size:14px}
+.hint span.ok{background:#0f3d24;color:#d8ffe6}
+.hint span.warn{background:#4a2a05;color:#ffe9c7}
+.tray{position:absolute;left:18px;bottom:150px;display:flex;gap:6px;z-index:2}
+.tray i{width:34px;height:44px;border-radius:6px;border:2px solid #fff;background:linear-gradient(#f2f0ea 0 30%,#bbb 30% 34%,#f2f0ea 34% 60%,#999 60% 66%,#f2f0ea 66%)}
+.cbar{position:absolute;bottom:0;left:0;right:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;padding:14px 12px 26px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.7) 35%);z-index:2}
+.side{justify-self:center;min-width:84px;min-height:64px;border:0;background:none;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font:500 13px var(--body);border-radius:14px}
+.side:active{background:rgba(255,255,255,.12)}
+.shut{display:flex;flex-direction:column;align-items:center;gap:6px;font:500 12.5px var(--body)}
+.shutter{width:76px;height:76px;border-radius:50%;border:4px solid #fff;background:none;padding:5px}
+.shutter span{display:block;width:100%;height:100%;border-radius:50%;background:#fff;transition:transform .1s}
+.shutter:active span{transform:scale(.88)}
+.shutter:disabled{opacity:.4}
+.blocked{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:28px;gap:12px;background:var(--cam);z-index:3}
+.blocked h2{font:600 22px/1.25 var(--head);margin:8px 0 0}
+.blocked p{margin:0;color:#c9ccd3}
+.blocked ol{margin:0;padding-left:20px;color:#e6e8ec}
+.blocked .btn{border:0}
+
+/* ---------- sheet ---------- */
+.screen.has-sheet .hint,.screen.has-sheet .tray{opacity:0}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:80%;overflow:auto;overscroll-behavior:contain;background:var(--card);color:var(--ink);border-radius:22px 22px 0 0;padding:8px 18px 26px;box-shadow:0 -10px 30px rgba(0,0,0,.4);z-index:5}
+.sheet.in{animation:up .24s cubic-bezier(.2,.8,.2,1)}
+.grab{width:40px;height:5px;border-radius:3px;background:#d6d2c7;margin:0 auto 12px}
+.sh-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.hic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--paper);color:var(--ink-2)}
+.ok>.hic{background:var(--green-bg);color:var(--green)}
+.warn>.hic{background:var(--amber-bg);color:var(--amber)}
+.bad>.hic{background:var(--red-bg);color:var(--red)}
+.add>.hic,.info>.hic{background:var(--blue-bg);color:var(--blue)}
+.sh-head h2{font:600 18px/1.25 var(--head);margin:1px 0 2px;outline:none}
+.sh-head p{margin:0;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.acard{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:6px}
+.acard b{font:600 16px var(--head)}
+.acard>span{display:block;color:var(--muted);font-size:13px}
+dl{margin:8px 0 0}
+dl div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line)}
+dt{color:var(--muted);font-size:13.5px;flex:none}
+dd{margin:0;text-align:right;font-weight:500;overflow-wrap:anywhere}
+.st{display:inline-flex;align-items:center;gap:6px;color:var(--green);font-weight:600}
+.st::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.pv div.chk dd{color:var(--amber)}
+.src{display:inline-flex;align-items:center;gap:3px;font:600 11.5px var(--body);padding:2px 7px;border-radius:999px;background:var(--paper);color:var(--ink-2);font-style:normal;vertical-align:1px}
+.src .ico{width:13px;height:13px;stroke-width:2.6}
+.src.ok{background:var(--green-bg);color:var(--green)}
+.src.chk{background:var(--amber-bg);color:var(--amber)}
+.note{display:flex;gap:8px;align-items:flex-start;background:var(--amber-bg);color:#5c2e04;border-radius:10px;padding:10px 12px;margin:10px 0 0;font-size:14px}
+.note .ico{color:var(--amber);margin-top:1px}
+.sh-acts{display:grid;gap:8px;margin-top:16px}
+.btn{min-height:50px;border-radius:13px;border:1px solid var(--line);background:#fff;font:600 15px var(--body);color:var(--ink);padding:6px 16px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+.btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.ghost{border-color:transparent;background:none;color:var(--ink-2)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.steps{list-style:none;margin:0 0 12px;padding:0}
+.steps li{display:flex;align-items:center;gap:10px;padding:6px 0;color:var(--muted)}
+.steps li small{margin-left:auto;font-size:12.5px}
+.steps .dot{width:22px;height:22px;border-radius:50%;border:2px solid #cfcabd;display:grid;place-items:center;flex:none}
+.steps .dot .ico{width:14px;height:14px;stroke-width:3}
+.steps li.done{color:var(--ink)}
+.steps li.done .dot{background:var(--green);border-color:var(--green);color:#fff}
+.steps li.run{color:var(--ink);font-weight:600}
+.steps li.run .dot{border-color:var(--blue);border-right-color:transparent;animation:spin .8s linear infinite}
+.steps li.fail .dot,.steps li.off .dot{border-color:var(--red);background:var(--red)}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--blue);border-right-color:transparent;animation:spin .8s linear infinite}
+.skel i{display:block;height:14px;border-radius:6px;background:linear-gradient(90deg,#eeebe3,#f7f5f0,#eeebe3);background-size:200% 100%;animation:shim 1.2s infinite;margin:10px 0}
+.skel i:nth-child(2){width:70%}.skel i:nth-child(3){width:50%}
+.tips{margin:0;padding-left:20px;color:var(--ink-2)}
+.tips li{margin:3px 0}
+.arow{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;text-align:left;margin-top:8px}
+.arow .t{flex:1;min-width:0}
+.arow b{display:block;font-weight:600;overflow-wrap:anywhere}
+.arow span{display:block;color:var(--muted);font-size:13px}
+.arow code{font:600 14px ui-monospace,Consolas,monospace}
+.arow .tick{color:var(--green)}
+.arow .miss{color:var(--muted);font-size:13px}
+.fld{display:block;margin-bottom:14px}
+.fld>span{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-weight:600;font-size:14px;margin-bottom:5px}
+.fld>span em{font-style:normal;font-weight:400;color:var(--muted);font-size:12.5px}
+.fld input{width:100%;min-height:48px;border:1px solid #c9c4b6;border-radius:11px;padding:0 12px;font-size:16px;background:#fff}
+.fld.chk input{border:2px solid var(--amber)}
+.fld.bad input{border:2px solid var(--red)}
+.ev,.hintx,.err{display:flex;gap:6px;align-items:flex-start;margin-top:6px;font-size:13px}
+.ev{color:#7a3d06}.ev .ico{width:16px;height:16px;color:var(--amber)}
+.hintx{color:var(--muted)}
+.err{color:var(--red);margin:0}
+.err:empty{display:none}
+.simnote{font-size:12.5px;color:var(--muted);background:repeating-linear-gradient(45deg,#f6f4ee 0 8px,#efece4 8px 16px);border-radius:8px;padding:6px 10px;margin:8px 0 0}
+
+/* ---------- full pages ---------- */
+.page{position:absolute;inset:0;background:var(--paper);color:var(--ink);z-index:8;display:flex;flex-direction:column;animation:slide .24s cubic-bezier(.2,.8,.2,1)}
+.pbar{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px;padding:40px 8px 8px;background:#fff;border-bottom:1px solid var(--line)}
+.pbar h2{text-align:center;font:600 16px/1.2 var(--head);margin:0;outline:none}
+.pbar h2 small{display:block;font:400 12.5px var(--body);color:var(--muted);margin-top:2px}
+.tbtn{min-height:44px;min-width:64px;border:0;background:none;font:600 15px var(--body);color:var(--ink);border-radius:10px;padding:0 10px}
+.tbtn.pri{color:#fff;background:var(--ink);padding:0 16px}
+.tbtn:disabled{opacity:.4;cursor:not-allowed}
+.pbody{flex:1;overflow:auto;padding:16px 16px 32px}
+.pbody h3{font:600 14px var(--head);margin:18px 0 4px}
+.pbody .sub{margin:0 0 10px;color:var(--muted);font-size:13.5px}
+.astrip{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.astrip b{display:block}
+.astrip span{color:var(--muted);font-size:13px}
+.diff{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.diff .k{font-weight:600;display:flex;gap:6px;align-items:center}
+.vals{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 2px}
+.vals.one{grid-template-columns:1fr}
+.vals div{padding:8px 10px;border-radius:8px;background:var(--paper);font-weight:500;overflow-wrap:anywhere}
+.vals small{display:block;color:var(--muted);font-size:12px;font-weight:400}
+.warnx{display:flex;gap:6px;color:#7a3d06;font-size:13px;margin:6px 0 0}
+.warnx .ico{width:16px;height:16px;color:var(--amber)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;font-size:14.5px;cursor:pointer}
+.sw input{appearance:none;width:46px;height:28px;border-radius:999px;background:#cfcabd;position:relative;margin:0;flex:none;cursor:pointer;transition:background .15s}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .15s}
+.sw input:checked{background:var(--green)}
+.sw input:checked::after{transform:translateX(18px)}
+.guard{display:flex;gap:10px;background:var(--red-bg);border:1px solid #f3c4c0;border-radius:12px;padding:12px;margin-top:12px;color:#5f1111}
+.guard>.ico{color:var(--red);margin-top:2px}
+.guard p{margin:2px 0 6px;font-size:14px}
+.cbx{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600;cursor:pointer}
+.cbx input{width:22px;height:22px;accent-color:var(--ink)}
+details.same{background:#fff;border:1px solid var(--line);border-radius:12px;padding:0 12px;margin-top:10px}
+details.same summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+details.same p{margin:0 0 12px;color:var(--ink-2)}
+.photo{display:flex;gap:8px;align-items:center;color:var(--ink-2);font-size:14px;margin-top:16px}
+.linkn{display:flex;gap:8px;align-items:center;background:var(--blue-bg);color:#1d3d6e;border-radius:10px;padding:10px 12px;margin:0 0 14px}
+.catrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.catrow>span{font-weight:600;font-size:14px}
+.chip{min-height:44px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:0 14px;display:flex;gap:6px;align-items:center;font-weight:600}
+.closed{position:absolute;inset:0;background:var(--paper);color:var(--ink);display:flex;flex-direction:column;justify-content:center;padding:28px;gap:12px;z-index:9}
+.closed h2{font:600 20px var(--head);margin:0}
+.closed p{margin:0;color:var(--ink-2)}
+
+/* ---------- toast ---------- */
+.toast{position:absolute;left:12px;right:12px;bottom:150px;z-index:20;background:#1f242d;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;min-height:52px;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:up .2s ease-out;font-size:14.5px}
+.toast.top{top:96px;bottom:auto}
+.toast[hidden]{display:none}
+.toast button{margin-left:auto;min-height:44px;padding:0 14px;border:0;border-radius:9px;background:rgba(255,255,255,.12);color:var(--brand);font-weight:700;flex:none}
+
+/* ---------- control panel (simulation only) ---------- */
+.panel{width:380px;max-width:100%;background:#fff;border-radius:18px;padding:18px 18px 22px;box-shadow:0 8px 30px rgba(0,0,0,.08);max-height:calc(100vh - 48px);overflow:auto}
+.panel h1{font:600 19px var(--head);margin:0}
+.panel>p{margin:2px 0 10px;color:var(--muted);font-size:13.5px}
+.panel h2{font:600 13px var(--head);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:16px 0 6px}
+.opt{display:flex;gap:10px;padding:8px 10px;border-radius:10px;cursor:pointer;align-items:flex-start}
+.opt:hover{background:var(--paper)}
+.opt:has(input:checked){background:var(--brand-soft)}
+.opt input{margin:3px 0 0;accent-color:var(--ink);width:18px;height:18px;flex:none}
+.opt b{display:block;font-weight:600;font-size:14.5px}
+.opt span{display:block;color:var(--muted);font-size:13px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{display:flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:999px;cursor:pointer;font-weight:500;font-size:14px}
+.seg input{position:absolute;opacity:0}
+.seg label:has(input:checked){background:var(--ink);color:#fff;border-color:var(--ink)}
+.seg label:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
+.restart{margin-top:12px;min-height:44px;width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;font-weight:600}
+#log{list-style:none;margin:0;padding:0;font:12.5px/1.45 ui-monospace,Consolas,monospace;max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+#log li{padding:6px 10px;border-top:1px solid var(--line-2,#efece5);display:flex;gap:8px}
+#log li:first-child{border-top:0;background:#fffbea}
+#log time{color:var(--muted);flex:none;width:46px}
+.panel details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.panel summary{font-weight:600;cursor:pointer;min-height:36px;display:flex;align-items:center}
+.panel ul{margin:6px 0 0;padding-left:18px;font-size:13.5px;color:var(--ink-2)}
+.panel ul li{margin:4px 0}
+
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+@keyframes slide{from{transform:translateX(28px)}}
+@keyframes pop{from{transform:scale(1.15);opacity:0}}
+@keyframes flash{0%{opacity:.85}100%{opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shim{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+
+.simbar{display:none}
+/* real phone: a scenario bar on top, the simulated phone fills the rest, the panel sits below */
+@media (max-width:820px){
+  .simbar{display:flex;gap:6px;align-items:center;padding:8px 8px calc(8px);background:repeating-linear-gradient(45deg,#fff4d6 0 10px,#fbecc0 10px 20px);border-bottom:1px solid #e8d9a8;position:sticky;top:0;z-index:30;padding-top:calc(env(safe-area-inset-top) + 8px)}
+  .simbar b{font:700 11px var(--body);text-transform:uppercase;letter-spacing:.05em;color:#5a4100;flex:none}
+  .simbar select{flex:1;min-width:0;min-height:44px;border:1px solid #d9c690;border-radius:10px;background:#fff;padding:0 6px;font:500 14px var(--body)}
+  .simbar select.n{flex:0 0 auto}
+  body{flex-direction:column;align-items:stretch;padding:0;gap:0}
+  .phone{width:100%;height:calc(100dvh - 60px - env(safe-area-inset-top));border-radius:0;padding:0;box-shadow:none}
+  .screen{border-radius:0}
+  .ctop,.pbar{padding-top:8px}
+  .netchip,.toast.top{top:64px}
+  .cbar{padding-bottom:calc(env(safe-area-inset-bottom) + 16px)}
+  .panel{width:auto;border-radius:0;max-height:none;box-shadow:none}
+}
+
+.labelcv{position:absolute;left:50%;top:35.5%;transform:translate(-50%,-50%);border-radius:4px;box-shadow:0 8px 20px rgba(0,0,0,.55);transition:filter .3s}
+.scene.blur .labelcv{filter:blur(2.4px)}
+.quote{display:block;font-size:12.5px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+.conf{border:1px solid #f0d9a8;background:var(--amber-bg);border-radius:12px;padding:10px 12px;margin:10px 0 14px}
+.conf legend{float:left;width:100%;display:flex;gap:6px;align-items:center;font-weight:600;margin-bottom:4px;color:#5c2e04}
+.conf legend .ico{color:var(--amber);flex:none}
+.conf label{clear:both;display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:6px 0;cursor:pointer}
+.conf input{width:22px;height:22px;accent-color:var(--ink);flex:none;margin:1px 0 0}
+.conf small{display:block;color:var(--ink-2);font-size:12.5px}
+.more{color:var(--muted);font-size:13px;margin:2px 0 0}
+.arow .rs{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.otherl{list-style:none;padding:0;margin:0 0 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.otherl li{display:flex;align-items:center;gap:8px;padding:4px 0 4px 12px;border-top:1px solid var(--line)}
+.otherl li:first-child{border-top:0}
+.otherl li>span{flex:1;min-width:0;font-size:14.5px;overflow-wrap:anywhere}
+.otherl li b{display:block;font-size:12.5px;color:var(--muted);font-weight:600}
+.xbtn{width:44px;height:44px;flex:none;border:0;background:none;display:grid;place-items:center;color:var(--muted);border-radius:10px}
+.typepick{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.warnchip{border-color:var(--amber);color:#7a3d06}
+.engines{list-style:none;padding:0;margin:0 0 6px;font-size:13px}
+.engines li{margin:3px 0}.engines li.ok{color:#14632f}.engines li.bad{color:#9b1c1c}
+.box.rt span{left:auto;right:-3px}
+.box.side span{left:calc(100% + 6px);bottom:auto;top:50%;transform:translateY(-50%)}
+.sheet,.pbody{overscroll-behavior:contain}
+.conf.done{background:#fff;border-color:var(--line)}.conf.done legend{color:var(--ink)}.conf.done legend .ico{color:var(--green)}
+.picked{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:2px 4px 2px 12px;margin:10px 0;font-size:14px}.picked>.ico{color:var(--green);flex:none}.picked span{flex:1}.picked .btn{min-height:44px;width:auto;padding:0 12px}
+.real{font-size:13px;color:var(--ink-2);margin:0 0 6px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-torch" viewBox="0 0 24 24"><path d="M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12z"/><path d="M6 6h12M12 12v2"/></symbol>
+  <symbol id="i-kbd" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></symbol>
+  <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-off" viewBox="0 0 24 24"><path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M2 8.8a15 15 0 0 1 4.2-2.7M10.7 5.1A15 15 0 0 1 22 8.8M5 12.9a10 10 0 0 1 5.2-2.8M16.9 10.6A10 10 0 0 1 19 12.9M12 20h.01"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+  <symbol id="i-camoff" viewBox="0 0 24 24"><path d="M2 2l20 20M7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14M9.5 4h5L17 7h3a2 2 0 0 1 2 2v8"/><path d="M14.1 14.1a3 3 0 0 1-4.2-4.2"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+</svg>
+
+<div class="simbar" role="group" aria-label="Simulation"><b>Try</b><select id="q-sc" aria-label="What the camera sees"></select><select id="q-mode" aria-label="Opened from"></select><select id="q-net" class="n" aria-label="Connection"></select></div>
+<div class="phone"><div class="screen" id="screen">
+  <div class="cam" id="cam"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-labelledby="shH" hidden></div>
+  <div id="pagewrap"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</div></div>
+
+<aside class="panel" aria-label="Simulation controls">
+  <h1>Scan simulation</h1>
+  <p>A design draft for the scanning module. Not connected to AssetHub. Label layouts follow Dell, HP, Samsung, TP-Link and Epson labels; the values are samples.</p>
+  <h2>Real app code running here</h2>
+  <ul class="engines" id="engines"><li>Loading…</li></ul>
+  <p class="real">Only the camera, OCR.Space and Groq are pretend. OCR returns the label's printed lines; Groq returns a fixed answer in its real format, which the app's own checks then accept or drop.</p>
+  <h2 id="h-sc">What the camera sees</h2>
+  <div id="scs" role="radiogroup" aria-labelledby="h-sc"></div>
+  <h2 id="h-mode">Opened from</h2>
+  <div class="seg" id="modes" role="radiogroup" aria-labelledby="h-mode"></div>
+  <h2 id="h-net">Connection</h2>
+  <div class="seg" id="nets" role="radiogroup" aria-labelledby="h-net"></div>
+  <button class="restart" id="restart">Restart the scanner</button>
+  <h2>What the app did</h2>
+  <ol id="log" aria-live="off"></ol>
+  <details open>
+    <summary>What changes from today's scanner</summary>
+    <ul>
+      <li><b>One scanner</b> for every way in. Today there are 3 camera screens and 5 result layouts.</li>
+      <li><b>Live reading that behaves the same everywhere</b>, with every code in view looked up together. Today the Scan page reads live on Android only after a reset, never on iPhone (no fallback reader, unlike the serial popup), and it acts on the first code it sees, even a warranty QR.</li>
+      <li><b>Busy labels lose no codes.</b> Today's reader skips its harder pass once it finds any barcode, so on the Samsung box it misses the S/N. Here a held-still frame gets one harder pass (about 20 ms).</li>
+      <li><b>Two models on one label are a question, not a guess.</b> "Model: C634A" is a regulatory code; the AI reads L3210. You pick, then AssetHub matches.</li>
+      <li><b>A known code answers in under a second.</b> Today every button waits for all 4 stages, up to about 95 s.</li>
+      <li><b>Decide first, then fill in.</b> Found, new, or same model as others comes first. Today the matches sit at the bottom, under the fields.</li>
+      <li><b>Updating shows only what differs.</b> When the label and the record disagree, the record wins unless you switch it, because parts get upgraded.</li>
+      <li><b>Doubtful values are marked with the reason.</b> No "V2.7", "OCR" or "AI mapping" on screen.</li>
+      <li><b>Every error says what to do next.</b> When offline, the photo is kept and read later.</li>
+      <li><b>No browser confirm popups.</b> Undo is offered instead.</li>
+    </ul>
+  </details>
+</aside>
+
+<script src="../../../public/vendor/zxing-wasm/reader.js"></script>
+<script src="../../../public/code-scanner.js"></script>
+<script src="../../../public/input-assist.js"></script>
+<script src="../../../public/recognition-v27.js"></script>
+<script src="../../../public/asset-groups.js"></script>
+<script>
+/* AssetHub scan simulation v2.
+   Real: barcode images (Code 128, EAN-13, QR), the app's ZXing reader, AssetCode.classify,
+   AssetInput (local dictionary), AssetRecognition.fromOcr/attachAi/consolidate, AssetGroups.matchKind,
+   and a line-by-line port of Code.gs suggestAssetMatches_/suggestUniversalMatches_.
+   Simulated: the camera, OCR.Space (returns the label's printed lines) and Groq (a fixed answer in its real schema). */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ic=(n,cls='')=>`<svg class="ico ${cls}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const nid=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const tok=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const BASE='../../../public/';
+const REC=window.AssetRecognition,CODE=window.AssetCode,GROUPS=window.AssetGroups;
+let ENGINE=null,ZXOK=false,QROK=false;
+
+/* ---------- barcode writers: only to print the labels; decoding uses the app's ZXing reader ---------- */
+const C128='212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232 2331112'.split(' ');
+function c128(v){
+  let c;
+  if(/^\d{4,}$/.test(v)&&v.length%2===0){c=[105];for(let i=0;i<v.length;i+=2)c.push(+v.slice(i,i+2));}
+  else{c=[104];for(const ch of v){const k=ch.charCodeAt(0)-32;if(k<0||k>94)throw new Error('Code 128 B cannot encode '+ch);c.push(k);}}
+  let sum=c[0];c.slice(1).forEach((x,i)=>sum+=x*(i+1));c.push(sum%103,106);
+  let bits='';for(const p of c.map(x=>C128[x]))[...p].forEach((w,i)=>bits+=(i%2?'0':'1').repeat(+w));
+  return bits;
+}
+const EL=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
+const ER=EL.map(s=>[...s].map(b=>b==='1'?'0':'1').join('')),EG=ER.map(s=>[...s].reverse().join(''));
+const EP=['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
+const eanFull=d12=>{let s=0;[...d12].forEach((d,i)=>s+=(+d)*(i%2?3:1));return d12+((10-s%10)%10);};
+function ean13(d13){const p=EP[+d13[0]];let b='101';for(let i=1;i<7;i++)b+=(p[i-1]==='L'?EL:EG)[+d13[i]];b+='01010';for(let i=7;i<13;i++)b+=ER[+d13[i]];return b+'101';}
+const luhn=d14=>{let s=0;[...d14].reverse().forEach((d,i)=>{let n=+d;if(i%2===0){n*=2;if(n>9)n-=9;}s+=n;});return d14+((10-s%10)%10);};
+function qrCanvas(text){
+  if(!window.QRCode)return null;
+  const d=document.createElement('div');new QRCode(d,{text,width:264,height:264,correctLevel:QRCode.CorrectLevel.M});
+  return d.querySelector('canvas');
+}
+
+/* ---------- the labels (layouts follow the makers' real labels; values are samples) ---------- */
+const IMEI1=luhn('35287564012345'),IMEI2=luhn('35287564012346'),EAN=eanFull('880609542669');
+const TAGURL='https://assets.jcpmalaysia.com/?asset=JCP-LAP-0007';
+const LABELS={
+  tag:{w:200,h:226,bg:'#ffffff',items:[['r',0,0,200,26,'#fdb813'],['t',100,18,'JCP ASSETHUB',11,700,'center'],['q',44,36,112,TAGURL],
+    ['t',100,172,'JCP-LAP-0007',15,700,'center'],['t',100,190,'Dell Latitude 3420',10,400,'center'],['t',100,210,'Property of JC Print & Office',8.5,400,'center']]},
+  dell:{w:290,h:168,bg:'#e7e6e1',items:[['t',12,22,'DELL',17,700],['t',278,20,'Latitude 3420',11,400,'right'],['t',12,40,'Reg Model: P144G',10.5],['t',12,54,'Reg Type: P144G001',10.5],
+    ['t',12,68,'Input: 19.5V 3.34A',10.5],['t',12,86,'Service Tag: 7HX2Q53',11,700],['b',14,92,170,30,'7HX2Q53'],['t',12,140,'Express Service Code: 16577845239',10.5],['t',12,158,'Made in China',9.5]]},
+  hp:{w:300,h:172,bg:'#ffffff',items:[['t',12,20,'HP ProBook 440 G9 Notebook PC',11.5,700],['t',12,38,'Product: 6G8J5PA#AKL',10.5],['b',14,43,170,22,'6G8J5PA#AKL'],
+    ['t',12,82,'Serial: 5CD3157QWT',10.5],['b',14,87,170,22,'5CD3157QWT'],['t',12,124,'Warranty: 1y1y0y',10.5],['t',12,140,'Rating: 19.5V 2.31A',10.5],['t',12,160,'Made in China',9.5]]},
+  samsung:{w:300,h:230,bg:'#ffffff',items:[['t',12,22,'SAMSUNG',15,700],['t',12,40,'Galaxy A15',12,700],['t',12,56,'Model: SM-A155F/DSN',10.5],['t',12,70,'Colour: Blue Black',10.5],
+    ['t',12,84,'Memory: 6 GB / 128 GB',10.5],['t',12,102,'IMEI 1: '+IMEI1,10],['b',14,106,190,20,IMEI1],['t',12,142,'IMEI 2: '+IMEI2,10],['b',14,146,190,20,IMEI2],
+    ['t',12,182,'S/N: R58X20ABCDE',10],['b',14,186,150,20,'R58X20ABCDE'],['e',212,150,78,44,EAN],['t',251,206,EAN,9,400,'center']]},
+  router:{w:300,h:200,bg:'#f4f4f4',items:[['t',12,22,'tp-link',16,700],['t',12,40,'AX1800 Dual Band Wi-Fi 6 Router',10.5],['t',12,56,'Model: Archer AX23',10.5],['t',12,70,'Power: 12V 1.5A',10.5],
+    ['t',12,88,'MAC: 50-91-E3-2A-7C-10',10],['b',14,92,160,20,'5091E32A7C10'],['t',12,128,'S/N: 22283J5001234',10],['b',14,132,160,20,'22283J5001234'],
+    ['q',206,84,80,'https://www.tp-link.com/support/'],['t',12,174,'Default access: http://tplinkwifi.net',9.5],['t',12,190,'Made in Vietnam',9.5]]},
+  epson:{w:290,h:160,bg:'#ffffff',items:[['t',12,24,'EPSON',18,700],['t',12,44,'L3210',13,700],['t',12,60,'Ink Tank Printer',10.5],['t',12,76,'Model: C634A',10.5],
+    ['t',12,90,'Rating: 100-240V 50-60Hz 0.4A',10],['t',12,108,'S/N: X8H1012345',10],['b',14,112,160,22,'X8H1012345'],['t',12,150,'Made in Indonesia',9.5]]},
+};
+LABELS.blurry=LABELS.dell;
+
+/* What Groq would return for each label, in interpretOcrUniversal's real schema. Each value quotes the label. */
+const F=(value,evidence,status='supported')=>({value,evidence,status});
+const AI={
+  dell:{fields:{category:F('Laptop','Latitude 3420','inferred'),brand:F('Dell','DELL'),model:F('Latitude 3420','Latitude 3420'),secondary_model:F('P144G','Reg Model: P144G'),serial:F('7HX2Q53','Service Tag: 7HX2Q53')},
+    identifiers:[{type:'service_tag',value:'7HX2Q53',evidence:'Service Tag: 7HX2Q53'},{type:'regulatory_id',value:'P144G001',evidence:'Reg Type: P144G001'}],
+    attributes:[{key:'express_service_code',label:'Express Service Code',value:'16577845239',evidence:'Express Service Code: 16577845239'},{key:'input_rating',label:'Input',value:'19.5V 3.34A',evidence:'Input: 19.5V 3.34A'}]},
+  hp:{fields:{category:F('Laptop','HP ProBook 440 G9 Notebook PC','inferred'),brand:F('HP','HP ProBook 440 G9 Notebook PC'),model:F('ProBook 440 G9','HP ProBook 440 G9 Notebook PC'),serial:F('5CD3157QWT','Serial: 5CD3157QWT')},
+    identifiers:[{type:'part_number',value:'6G8J5PA#AKL',evidence:'Product: 6G8J5PA#AKL'}],
+    attributes:[{key:'warranty',label:'Warranty',value:'1y1y0y',evidence:'Warranty: 1y1y0y'},{key:'rating',label:'Rating',value:'19.5V 2.31A',evidence:'Rating: 19.5V 2.31A'}]},
+  samsung:{fields:{category:F('Mobile Phone','Galaxy A15','inferred'),brand:F('Samsung','SAMSUNG'),model:F('Galaxy A15','Galaxy A15'),secondary_model:F('SM-A155F/DSN','Model: SM-A155F/DSN'),serial:F('R58X20ABCDE','S/N: R58X20ABCDE')},
+    identifiers:[{type:'imei',value:IMEI1,evidence:'IMEI 1: '+IMEI1},{type:'imei2',value:IMEI2,evidence:'IMEI 2: '+IMEI2}],
+    attributes:[{key:'colour',label:'Colour',value:'Blue Black',evidence:'Colour: Blue Black'},{key:'ram',label:'RAM',value:'6 GB',evidence:'Memory: 6 GB / 128 GB'},{key:'storage',label:'Storage',value:'128 GB',evidence:'Memory: 6 GB / 128 GB'}]},
+  router:{fields:{category:F('Wi-Fi Router','AX1800 Dual Band Wi-Fi 6 Router'),brand:F('TP-Link','tp-link'),model:F('Archer AX23','Model: Archer AX23'),serial:F('22283J5001234','S/N: 22283J5001234')},
+    identifiers:[{type:'mac',value:'50-91-E3-2A-7C-10',evidence:'MAC: 50-91-E3-2A-7C-10'}],
+    attributes:[{key:'power',label:'Power',value:'12V 1.5A',evidence:'Power: 12V 1.5A'},{key:'wifi_standard',label:'Wi-Fi',value:'AX1800 Dual Band Wi-Fi 6',evidence:'AX1800 Dual Band Wi-Fi 6 Router'}]},
+  epson:{fields:{category:F('Printer','Ink Tank Printer'),brand:F('Epson','EPSON'),model:F('L3210','L3210'),secondary_model:F('C634A','Model: C634A'),serial:F('X8H1012345','S/N: X8H1012345')},
+    identifiers:[],attributes:[{key:'rating',label:'Rating',value:'100-240V 50-60Hz 0.4A',evidence:'Rating: 100-240V 50-60Hz 0.4A'}]},
+};
+
+/* ---------- sample register, in the app's real shape ---------- */
+const REG=[
+  {asset_id:'JCP-LAP-0007',asset_name:'Dell Latitude 3420',category:'Laptop',brand:'Dell',model:'Latitude 3420',serial:'7HX2Q53',specifications:'Processor: Intel Core i5-1135G7\nRAM: 8 GB\nStorage: 256 GB SSD',site:'JC Print',area:'Sales',holder:'Hafiz',status:'In use'},
+  {asset_id:'JCP-LAP-0011',asset_name:'HP ProBook 440 G9',category:'Laptop',brand:'HP',model:'ProBook 440 G9',serial:'5CD2381JKL',specifications:'RAM: 8 GB',site:'JC Print',area:'Accounts',holder:'Aina',status:'In use'},
+  {asset_id:'JCP-NET-0002',asset_name:'Main Wi-Fi router',category:'Network gear',brand:'TP-Link',model:'Archer AX23',serial:'',specifications:'MAC Address: 50-91-E3-2A-7C-10',site:'JC Print',area:'Server shelf',holder:'',status:'In use'},
+  {asset_id:'JCP-PRN-0004',asset_name:'Epson L3210 (front desk)',category:'Printer',brand:'Epson',model:'L3210',serial:'X8H1009876',specifications:'',site:'KitaPrint',area:'Front desk',holder:'',status:'In use'},
+  {asset_id:'JCP-MOB-0003',asset_name:'Galaxy A14 (Sales)',category:'Mobile Phone',brand:'Samsung',model:'SM-A145F',serial:'R58T11XYZAB',specifications:'IMEI: 350011223344556',site:'JC Print',area:'Sales',holder:'Hafiz',status:'In use'},
+];
+const byId=id=>REG.find(a=>a.asset_id===id);
+const where=a=>`${a.site} · ${a.area}`;
+
+/* Port of Code.gs suggestAssetMatches_ + suggestUniversalMatches_ (lines 749-808, 3895-3930). */
+function tokenOverlap(a,b){const aa=tok(a).split(/\s+/).filter(x=>x.length>1),bb=tok(b).split(/\s+/).filter(x=>x.length>1);if(!aa.length||!bb.length)return 0;const set=new Set(bb);return aa.filter(x=>set.has(x)).length/Math.max(aa.length,bb.length);}
+function suggestAssetMatches(p){
+  const serialNorm=nid(p.serial),out=[];
+  REG.forEach(r=>{
+    let score=0;const reasons=[],conflicts=[];
+    const rb=tok(r.brand),rm=tok(r.model),rc=tok(r.category),qb=tok(p.brand),qm=tok(p.model),qc=tok(p.category);
+    if(qb&&rb){if(qb===rb){score+=24;reasons.push('same brand');}else if(qb.includes(rb)||rb.includes(qb)){score+=12;reasons.push('similar brand');}else conflicts.push('brand');}
+    if(qm&&rm){if(qm===rm){score+=42;reasons.push('same model');}else if(qm.includes(rm)||rm.includes(qm)){score+=28;reasons.push('similar model');}else{if(tokenOverlap(qm,rm)>=.5){score+=18;reasons.push('model words overlap');}else conflicts.push('model');}}
+    if(qc&&rc){if(qc===rc){score+=14;reasons.push('same category');}else if(qc.includes(rc)||rc.includes(qc)){score+=8;reasons.push('similar category');}}
+    if(tokenOverlap(p.specifications,r.specifications)>=.45){score+=8;reasons.push('specs overlap');}
+    const ex=nid(r.serial);
+    if(serialNorm){if(ex&&serialNorm===ex){score+=70;reasons.push('same serial');}else if(!ex){score+=8;reasons.push('serial not recorded yet');}else{score-=18;conflicts.push('serial');}}else if(!ex)score+=4;
+    const has=x=>reasons.includes(x),model=reasons.some(x=>/model/.test(x)),cat=has('same category')||has('similar category');
+    const credible=has('same serial')||(model&&score>=37)||(cat&&has('specs overlap')&&score>=40);
+    if(credible&&score>=37)out.push({score:Math.max(0,Math.min(100,score)),reasons:[...new Set(reasons)],conflicts:[...new Set(conflicts)],asset:r});
+  });
+  return out.sort((a,b)=>b.score-a.score).slice(0,6);
+}
+function suggestUniversal(p){
+  const base=suggestAssetMatches(p),cand={};base.forEach(x=>cand[x.asset.asset_id]=x);
+  const valid=(p.identifiers||[]).filter(i=>['imei','imei2','mac','service_tag','part_number','asset_id'].includes(i.type)&&nid(i.value).length>=6).slice(0,15);
+  const labelTypes={imei:/IMEI(?!\s*2)/ig,imei2:/IMEI\s*2/ig,mac:/MAC(?:\s+Address)?/ig,service_tag:/Service\s+Tag/ig,part_number:/Part\s+Number|Part\s+No\.?/ig,asset_id:/JCP\s+Asset\s+ID/ig};
+  REG.forEach(r=>{
+    const spec=String(r.specifications||'');
+    valid.forEach(i=>{
+      if((i.type==='asset_id'&&nid(r.asset_id)===nid(i.value))||(i.type==='service_tag'&&nid(r.serial)===nid(i.value))){
+        cand[r.asset_id]||={score:100,reasons:[],conflicts:[],asset:r};
+        // Code.gs labels both cases "exact JCP Asset ID"; the simulation says which one it was.
+        cand[r.asset_id].reasons.unshift(i.type==='asset_id'?'exact JCP Asset ID':'matching service tag');cand[r.asset_id].score=100;return;
+      }
+      const rx=labelTypes[i.type];rx.lastIndex=0;let m;
+      while((m=rx.exec(spec))!==null){
+        const rest=spec.slice(m.index+m[0].length).match(/^\s*[:#=-]\s*([A-Za-z0-9.:-]{6,50})/);
+        if(rest&&nid(rest[1])===nid(i.value)){
+          if(i.type==='part_number'&&!cand[r.asset_id])break;
+          const s=i.type==='part_number'?45:85;cand[r.asset_id]||={score:s,reasons:[],conflicts:[],asset:r};
+          cand[r.asset_id].score=Math.max(s,cand[r.asset_id].score);cand[r.asset_id].reasons.unshift('matching '+i.type.replace(/_/g,' '));break;
+        }
+      }
+    });
+  });
+  return Object.values(cand).sort((a,b)=>b.score-a.score).slice(0,6);
+}
+/* The new phone-side lookup: a decoded code against the phone's copy of the register. */
+function phoneLookup(code){
+  if(code.kind==='asset_id'){const a=byId(code.assetId);return a?{a,by:'asset tag'}:null;}
+  if(code.kind!=='candidate')return null;
+  const v=nid(code.serialCandidate||code.value);
+  for(const a of REG){
+    if(a.serial&&nid(a.serial)===v)return{a,by:'serial number'};
+    for(const line of a.specifications.split('\n')){const m=line.match(/^([^:]+):\s*(.+)$/);if(m&&nid(m[2])===v)return{a,by:m[1].trim().replace(/^MAC Address$/,'MAC address')};}
+  }
+  return null;
+}
+const PLAIN={'same brand':'Same brand','similar brand':'Similar brand','same model':'Same model','similar model':'Similar model','model words overlap':'Model looks alike','same category':'Same type','similar category':'Similar type','specs overlap':'Similar details','same serial':'Same serial','serial not recorded yet':'No serial recorded yet','exact JCP Asset ID':'Same asset tag','matching service tag':'Same service tag','matching imei':'Same IMEI','matching imei2':'Same IMEI 2','matching mac':'Same MAC address','matching part number':'Same part number'};
+
+/* ---------- types in the 2.11 field library ---------- */
+const TYPES={laptop:{noun:'laptop',tab:'Devices',label:'Laptop',fields:['cpu','ram','storage','os','hostname']},desktop:{noun:'desktop',tab:'Devices',label:'Desktop',fields:['cpu','ram','storage','os','hostname']},
+  monitor:{noun:'monitor',tab:'Devices',label:'Monitor',fields:[]},printer:{noun:'printer',tab:'Devices',label:'Printer / MFP',fields:['toner']},network:{noun:'network device',tab:'Devices',label:'Network gear',fields:[]},
+  camera:{noun:'camera',tab:'Devices',label:'Camera',fields:[]},handset:{noun:'phone',tab:'Mobile',label:'Handset',fields:['imei']}};
+const CAT2TYPE={'Laptop':'laptop','Desktop PC':'desktop','Monitor':'monitor','Printer':'printer','Thermal Printer':'printer','Scanner Printer / MFP':'printer','Dot Matrix Printer':'printer','Mobile Phone':'handset','Camera':'camera','Network gear':'network'};
+const typeFor=cat=>CAT2TYPE[cat]||(/router|switch|access point|modem/i.test(cat||'')?'network':null);
+const FLABEL={cpu:'Processor',ram:'Memory (RAM)',storage:'Storage',os:'Operating system',hostname:'Hostname',imei:'IMEI',toner:'Toner / ink'};
+const ATTR2F={cpu:'cpu',ram:'ram',storage:'storage',ssd:'storage',hdd:'storage',os:'os'};
+const REC2F={processor:'cpu',cpu:'cpu',ram:'ram',memory:'ram',storage:'storage',os:'os','operating system':'os',imei:'imei'};
+
+/* ---------- scenarios ---------- */
+const SC={
+  tag:{t:'JCP asset tag',d:'The QR tag AssetHub prints. Known asset.',short:'Asset tag'},
+  dell:{t:'Dell laptop, service tag label',d:'Service tag is in AssetHub. The label adds details the record lacks.',short:'Dell label'},
+  hp:{t:'HP laptop, product label',d:'Two barcodes: product number and serial. Same model as one registered, new serial.',short:'HP label'},
+  samsung:{t:'Samsung phone box',d:'IMEI 1, IMEI 2, S/N and a shop barcode. Not in AssetHub.',short:'Phone box'},
+  router:{t:'TP-Link router label',d:'QR link, MAC and S/N. The MAC is in AssetHub.',short:'Router'},
+  epson:{t:'Epson printer label',d:'Two model codes on one label. The parser picks one.',short:'Epson'},
+  blurry:{t:'Blurry label',d:'The Dell label, out of focus.',short:'Blurry',blur:true},
+  blocked:{t:'Camera blocked',d:'The browser was told not to allow the camera.',short:'Camera off',blocked:true},
+};
+const MODES={find:{t:'Scan button',s:'Scan button',from:'the Scan button'},update:{t:'"Update from scan"',s:'Update',from:'Dell Latitude 3420 › Update from scan'},
+  audit:{t:'Audit',s:'Audit',from:'Audit · JC Print Sales'},serial:{t:'A serial field',s:'Serial field',from:'the barcode button in a new device\'s Serial field'}};
+const NETS={fast:'4G',slow:'Slow',offline:'Offline'};
+const SPEED={fast:1,slow:3,offline:1};
+const TARGET='JCP-LAP-0007',AUD=['JCP-LAP-0007','JCP-LAP-0011','JCP-NET-0002','JCP-PRN-0004'];
+
+let S={sc:'dell',mode:'find',net:'fast',torch:false,timers:[],audit:new Set(),auditOther:[],part:null,log:[],t0:0};
+const sc=()=>SC[S.sc];
+
+/* ---------- helpers ---------- */
+function later(ms,fn){const id=setTimeout(fn,ms);S.timers.push(id);return id;}
+function clearT(){S.timers.forEach(clearTimeout);S.timers=[];S.gen=(S.gen||0)+1;}
+function log(msg){const t=((performance.now()-S.t0)/1000).toFixed(2)+'s';S.log.unshift({t,msg});$('#log').innerHTML=S.log.map(l=>`<li><time>${l.t}</time><span>${esc(l.msg)}</span></li>`).join('');}
+function setHint(text,kind=''){const h=$('#hint');if(h)h.innerHTML=text?`<span class="${kind}">${text}</span>`:'';}
+function toast(msg,{undo,ms}={}){
+  const t=$('#toast');t.className='toast'+(S.page||S.sheet||S.closed?' top':'');
+  t.innerHTML=`<span>${msg}</span>${undo?'<button type="button">Undo</button>':''}`;t.hidden=false;
+  clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,ms||(undo?6500:3000));
+  if(undo)t.querySelector('button').onclick=()=>{undo();t.hidden=true;};
+}
+function purpose(){
+  let h,s;
+  if(S.part){h=`Part of ${esc(S.part.name)}`;s='Scan the stand, charger or cable';}
+  else if(S.mode==='update'){h='Updating Dell Latitude 3420';s='Scan its label';}
+  else if(S.mode==='audit'){h='Audit · JC Print Sales';s=`${S.audit.size} of ${AUD.length} found`;}
+  else if(S.mode==='serial'){h='Serial for a new device';s='Scan the S/N barcode';}
+  else{h='Scan';s='Find or add an asset';}
+  return `${h}<small>${s}</small>`;
+}
+
+/* ---------- the label in front of the camera ---------- */
+const K=3;
+function drawLabel(L,blur=false){
+  const cv=document.createElement('canvas');cv.width=L.w*K;cv.height=L.h*K;
+  const x=cv.getContext('2d',{willReadFrequently:true});if(blur)x.filter='blur(7px)';x.scale(K,K);
+  x.fillStyle=L.bg;x.fillRect(0,0,L.w,L.h);const lines=[];
+  for(const it of L.items){
+    const t=it[0];
+    if(t==='t'){const[,px,py,str,size=11,weight=400,align='left']=it;x.fillStyle='#111';x.font=`${weight} ${size}px Arial, Helvetica, sans-serif`;x.textAlign=align;x.fillText(str,px,py);lines.push(str);}
+    else if(t==='r'){const[,px,py,w,h,col]=it;x.fillStyle=col;x.fillRect(px,py,w,h);}
+    else if(t==='b'||t==='e'){
+      const[,px,py,w,h,val]=it,bits=t==='b'?c128(val):ean13(val),m=Math.max(1,Math.floor(w*K/bits.length))/K;
+      x.fillStyle='#111';for(let i=0;i<bits.length;i++)if(bits[i]==='1')x.fillRect(px+i*m,py,m,h);
+    }else if(t==='q'){
+      const[,px,py,size,val]=it,q=qrCanvas(val);
+      if(q){x.imageSmoothingEnabled=false;x.drawImage(q,px,py,size,size);}else{x.strokeStyle='#999';x.strokeRect(px,py,size,size);x.fillStyle='#777';x.font='9px Arial';x.textAlign='center';x.fillText('QR needs internet',px+size/2,py+size/2);}
+    }
+  }
+  return{canvas:cv,text:lines.join('\n')};
+}
+/* The app's ZXing reader with the same two passes as public/barcode-worker.js */
+async function zxing(canvas){
+  if(!ZXOK)return{codes:[],ms:0,warning:'Barcode reader not loaded'};
+  const t=performance.now(),px=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height);
+  const opt={tryHarder:false,tryRotate:true,tryInvert:true,maxNumberOfSymbols:8,returnErrors:false,textMode:'Plain',minLineCount:2};
+  let res=(await ZXingWASM.readBarcodes(px,opt)).filter(r=>r.isValid&&!r.error);
+  if(!res.some(r=>!/QR|Matrix|Aztec|PDF/i.test(r.format))){
+    const more=(await ZXingWASM.readBarcodes(px,{...opt,formats:['AllLinear'],tryHarder:true})).filter(r=>r.isValid&&!r.error);
+    for(const r of more)if(!res.some(x=>x.text===r.text))res.push(r);
+  }
+  // Proposed: one harder pass on the still frame. Today's worker skips it once any linear code is found, so busy labels lose codes.
+  const today=res.length,hard=(await ZXingWASM.readBarcodes(px,{...opt,tryHarder:true})).filter(r=>r.isValid&&!r.error);
+  const extra=hard.filter(r=>!res.some(x=>x.text===r.text));res.push(...extra);
+  const missed=extra.map(r=>r.text);
+  const seen=new Set(),codes=[];
+  for(const r of res){if(seen.has(r.text))continue;seen.add(r.text);codes.push({...CODE.classify({value:r.text,format:r.format,engine:'ZXing WASM'}),pos:r.position});}
+  return{codes,ms:Math.round(performance.now()-t),missed};
+}
+
+/* ---------- camera ---------- */
+function renderCam(){
+  const c=sc(),audit=S.mode==='audit';
+  $('#cam').innerHTML=`
+   <div class="scene ${c.blur?'blur':''} ${S.torch?'lit':''}" id="scene"></div>
+   <div class="frame" id="frame"></div><div class="boxes" id="boxes"></div><div class="flash" id="flash"></div>
+   <header class="ctop"><button class="cbtn" data-act="close" aria-label="Close the scanner">${ic('x')}</button>
+     <div class="purpose" id="purpose">${purpose()}</div>
+     <button class="cbtn" data-act="torch" aria-pressed="${S.torch}" aria-label="Light">${ic('torch')}</button></header>
+   ${S.net==='offline'?`<div class="netchip">${ic('off')}Offline · codes still work</div>`:''}
+   <p class="hint" id="hint" aria-live="polite"></p>
+   <div class="tray" id="tray" aria-hidden="true"></div>
+   <footer class="cbar">
+     <button class="side" data-act="type">${ic('kbd')}<span>Type code</span></button>
+     <div class="shut"><button class="shutter" data-act="shoot" aria-label="Take a photo of the label"><span></span></button><span aria-hidden="true">Photo of label</span></div>
+     ${audit?`<button class="side" data-act="audlist">${ic('list')}<span id="audn">List ${S.audit.size}/${AUD.length}</span></button>`:`<button class="side" data-act="gallery">${ic('img')}<span>Photos</span></button>`}
+   </footer>
+   ${c.blocked?`<div class="blocked" role="alert"><span class="hic" style="background:#2a2f38;color:#fff;width:52px;height:52px;border-radius:50%;display:grid;place-items:center">${ic('camoff')}</span>
+     <h2 tabindex="-1">The camera is blocked</h2><p>AssetHub needs the camera to read codes. To allow it:</p>
+     <ol><li>Tap the lock or ⓘ beside the web address</li><li>Set <b>Camera</b> to <b>Allow</b></li><li>Tap <b>Try again</b> below</li></ol>
+     <div class="sh-acts"><button class="btn pri" data-act="type">Type the code instead</button><button class="btn ghost" style="color:#fff" data-act="retrycam">Try again</button></div></div>`:''}`;
+  if(!c.blocked){
+    S.lbl=drawLabel(LABELS[S.sc]);
+    S.lbl.canvas.className='labelcv';S.lbl.canvas.style.width=Math.min(LABELS[S.sc].w,290)+'px';
+    S.lbl.canvas.setAttribute('role','img');S.lbl.canvas.setAttribute('aria-label','Label in view: '+S.lbl.text.replace(/\n/g,', '));
+    $('#scene').append(S.lbl.canvas);
+  }
+}
+function drawBoxes(){
+  const B=$('#boxes');B.innerHTML='';const sr=$('#screen').getBoundingClientRect(),cr=S.lbl.canvas.getBoundingClientRect(),k=cr.width/S.lbl.canvas.width;
+  S.codes.forEach(c=>{
+    if(!c.pos)return;const p=c.pos,xs=[p.topLeft.x,p.topRight.x,p.bottomLeft.x,p.bottomRight.x],ys=[p.topLeft.y,p.topRight.y,p.bottomLeft.y,p.bottomRight.y];
+    let x0=Math.min(...xs)*k+cr.left-sr.left,y0=Math.min(...ys)*k+cr.top-sr.top,w=(Math.max(...xs)-Math.min(...xs))*k,h=(Math.max(...ys)-Math.min(...ys))*k;
+    if(h<14){y0-=(14-h)/2;h=14;}
+    const skip=c.kind==='link'||c.kind==='product_code',cls=skip?'skip':c.hit?'ok':'new';
+    const lbl=c.kind==='link'?'Web link, skipped':c.kind==='product_code'?'Shop barcode, skipped':c.hit?c.hit.a.asset_name:S.mode==='serial'?guess(c.value):'';
+    const side=x0+w+10<sr.width*.56?' side':x0+w>sr.width*.6?' rt':'';
+    B.insertAdjacentHTML('beforeend',`<div class="box ${cls}${side}" style="left:${x0-5}px;top:${y0-5}px;width:${w+10}px;height:${h+10}px">${lbl?`<span>${esc(lbl)}</span>`:''}</div>`);
+  });
+  $('#frame').classList.add('hit');
+}
+function clearBoxes(){$('#boxes')&&($('#boxes').innerHTML='');$('#frame')?.classList.remove('hit');}
+function tray(){const t=$('#tray');if(t)t.innerHTML=S.photos.slice(-3).map(()=>'<i></i>').join('');}
+const guess=v=>/^\d{15}$/.test(v)?'IMEI?':/^[0-9A-F]{12}$/i.test(v)||/^([0-9A-F]{2}[:-]){5}[0-9A-F]{2}$/i.test(v)?'MAC address?':'Serial?';
+
+function closeSheet(){S.sheet=null;$('#sheet').hidden=true;$('#sheet').innerHTML='';$('#screen').classList.remove('has-sheet');$('#scene')?.classList.remove('frozen');$('.cbar')?.removeAttribute('inert');}
+function start(){
+  clearT();S.t0=performance.now();S.log=[];S.page=null;S.closed=false;S.codes=[];S.photos=[];S.done=new Set();S.obs=null;S.prop=null;S.matches=[];S.res={};S.match=null;S.showC=false;S.typeSel=null;S.readFrom=null;
+  closeSheet();$('#pagewrap').innerHTML='';$('#toast').hidden=true;$('#cam').removeAttribute('inert');
+  renderCam();syncControls();log(`Opened from ${MODES[S.mode].from}`);
+  if(sc().blocked){log('Camera permission refused: showing how to allow it, and typing as another way');$('.blocked h2').focus();return;}
+  if(!ZXOK)log('Barcode reader did not load. Serve the repo over http (see the panel)');
+  aim();
+}
+function aim(msg){
+  S.phase='aim';setHint(msg||(S.mode==='audit'?'Point at each asset\'s tag or label':'Point at a barcode or the label'));
+  const g=S.gen;later(650,()=>{if(S.phase==='aim'&&g===S.gen)detect('live');});
+}
+
+/* every code in view is looked up together */
+async function detect(src,typed){
+  const g=S.gen;let codes,ms=0;
+  if(typed)codes=[CODE.classify({value:typed,format:'typed'})];
+  else{const src_=sc().blur?drawLabel(LABELS[S.sc],true).canvas:S.lbl.canvas;const r=await zxing(src_);if(g!==S.gen)return;codes=r.codes;ms=r.ms;if(r.missed?.length)S.missed=r.missed;}
+  if(!typed){
+    if(!codes.length){
+      log(`ZXing found no barcode (${ms} ms)`);
+      if(src==='photo')return startReading(null);
+      later(2800,()=>{if(S.phase==='aim'&&g===S.gen)setHint('No code found. Move closer, or tap the white button to photograph the label','warn');});return;
+    }
+    if(src==='live'&&codes.every(c=>S.done.has(c.value))){setHint('Already scanned. Point at the next item.');return;}
+    log(`ZXing read ${codes.length} code${codes.length>1?'s':''} in ${ms} ms: ${codes.map(c=>`${c.format} “${c.value.length>28?c.value.slice(0,28)+'…':c.value}” (${c.kind})`).join('; ')}`);
+    if(S.missed?.length){log(`Today's barcode-worker.js would have missed ${S.missed.join(', ')} (it skips the harder pass once a linear code is found)`);S.missed=null;}
+  }else log(`Typed: ${typed} (${codes[0].kind})`);
+  S.codes=codes.map(c=>({...c,hit:phoneLookup(c)}));
+  const skipped=S.codes.filter(c=>c.kind==='link'||c.kind==='product_code');
+  if(skipped.length)log(`Skipped ${skipped.map(c=>c.kind==='link'?'a web link':'a shop barcode (EAN, same on every unit)').join(' and ')}`);
+  if(!typed){drawBoxes();if(navigator.vibrate&&navigator.userActivation?.hasBeenActive)navigator.vibrate(35);}
+  const real=S.codes.filter(c=>c.kind==='candidate'||c.kind==='asset_id');
+  if(S.mode==='serial')return serialPick(real);
+  const hit=real.find(c=>c.hit);
+  log(hit?`Phone's copy of the register: “${hit.value}” is the ${hit.hit.by} of ${hit.hit.a.asset_id}`:`Phone's copy of the register: none of ${real.length} code${real.length!==1?'s':''} is known`);
+  if(S.mode==='audit')return auditHit(hit,real);
+  if(S.mode==='update')return updateHit(hit,real);
+  if(hit){S.phase='result';S.match=hit.hit;S.matchCode=hit;return showSheet('found');}
+  if(!real.length){S.phase='aim';setHint('That code isn\'t an asset code. Point at the serial or asset tag','warn');return;}
+  if(typed){S.phase='result';S.typed=typed;return showSheet('typedNew');}
+  startReading(real[0].value);
+}
+function photo(src='camera'){
+  if(S.phase==='reading'||sc().blocked)return;
+  const f=$('#flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
+  S.photos.push(1);tray();log(src==='gallery'?'Picked a photo from the gallery':'Took a photo of the label');
+  if(!S.codes.length)return detect('photo');
+  startReading(S.codes.find(c=>c.kind==='candidate')?.value||null);
+}
+
+/* reading: OCR (simulated) -> local dictionary + fromOcr (real) -> Groq (simulated) -> attachAi + consolidate (real) -> matching (port) */
+function startReading(code,then){
+  clearT();const g=S.gen;S.readFrom=then==='compare'&&S.sheet==='found'?'found':null;S.phase='reading';
+  if(!S.photos.length){S.photos.push(1);tray();log('Kept the frame the code was read from as the label photo');}
+  S.read={code,then,steps:{codes:'done',text:'run',fields:'wait',check:'wait'}};S.res={};S.showPicked=false;S.showC=false;S.typeSel=null;
+  showSheet('reading');
+  const sp=SPEED[S.net];
+  if(S.net==='offline'){later(500,()=>{S.read.steps.text='off';log('No connection. The photo is queued to read later');showSheet('queued');});return;}
+  log('Sent the photo to OCR…');
+  later(1800*sp,()=>{
+    if(g!==S.gen)return;
+    if(sc().blur){S.read.steps.text='fail';log(`OCR found no usable text (${(1.8*sp).toFixed(1)} s)`);return showSheet('fail');}
+    const t=performance.now(),text=S.lbl.text,local=ENGINE?ENGINE.analyze(text):null;
+    S.obs=REC.fromOcr({text,fields:{}},'image_01',local);
+    S.read.lines=text.split('\n').length;S.read.steps.text='done';S.read.steps.fields='run';
+    log(`OCR returned ${S.read.lines} lines. Local dictionary + fromOcr ran in ${Math.round(performance.now()-t)} ms: ${Object.keys(S.obs.fields).join(', ')||'no core fields'}; ${S.obs.identifiers.length} identifiers; ${S.obs.attributes.length} other details`);
+    propose(false);showSheet('reading');
+    later(2200*sp,()=>{
+      if(g!==S.gen)return;
+      const ai=AI[S.sc];
+      const t2=performance.now();
+      S.obs=REC.attachAi(S.obs,{...ai,attributes:(ai.attributes||[]).map(a=>ENGINE?.canonicalAttribute?ENGINE.canonicalAttribute(a):a)},(f,v)=>ENGINE?.canonical(f,v)||'');
+      S.read.steps.fields='done';S.read.steps.check='run';
+      log(`AI answer checked against the OCR text by attachAi (${Math.round(performance.now()-t2)} ms). Values without matching evidence are dropped`);
+      propose(false);showSheet('reading');
+      later(450*sp,()=>{if(g!==S.gen)return;S.read.steps.check='done';propose(true);finishReading();});
+    });
+  });
+}
+function propose(withMatch){
+  S.prop=REC.consolidate(S.obs?[S.obs]:[],S.res);
+  // Proposed parser fix: when the AI quotes the label for the same value the dictionary guessed, keep "supported".
+  const ai=S.read?.steps?.fields==='done'?AI[S.sc]?.fields:null;
+  if(ai)for(const k of REC.CORE){const f=S.prop.fields[k],a=ai[k];
+    if(f&&a&&f.status==='inferred'&&a.status==='supported'&&nid(a.value)===nid(f.value)&&S.lbl.text.includes(a.evidence))S.prop.fields[k]={...f,status:'supported',evidence:a.evidence};}
+  if(!withMatch)return;
+  if(S.prop.hasUnresolved){S.matches=[];log(`Matching waits: the label gives ${S.prop.conflicts.filter(c=>!c.resolved).length} conflicting value${S.prop.conflicts.filter(c=>!c.resolved).length>1?'s':''} to pick first (app.js does the same)`);return;}
+  const p=S.prop,f=k=>p.fields[k]?.value||'';
+  const ids=[...p.identifiers.map(i=>({type:i.type,value:i.value})),...S.codes.filter(c=>c.kind==='asset_id').map(c=>({type:'asset_id',value:c.assetId}))];
+  const t=performance.now();
+  S.matches=suggestUniversal({brand:f('brand'),model:f('model'),category:f('category'),serial:f('serial'),specifications:REC.specifications(p),identifiers:ids})
+    .map(m=>({...m,kind:GROUPS.matchKind(m,{serial:f('serial')})}));
+  log(`Matching (port of suggestUniversalMatches_) in ${Math.round(performance.now()-t)} ms: ${S.matches.length?S.matches.map(m=>`${m.asset.asset_id} ${m.score} [${m.reasons.join(', ')}] → ${m.kind}`).join('; '):'no credible match'}`);
+}
+function finishReading(){
+  if(S.read.then==='compare')return openCompare(S.mode==='update'?byId(TARGET):S.match.a);
+  const id=S.matches.find(m=>m.kind==='identity');
+  S.phase='result';
+  if(id){S.match={a:id.asset,by:PLAIN[id.reasons[0]]?.replace(/^Same /,'')||'match'};S.matchCode={value:S.prop.fields.serial?.value||''};return showSheet('found');}
+  showSheet('decide');
+}
+function updateHit(hit,real){
+  if(hit&&hit.hit.a.asset_id!==TARGET){S.phase='result';S.match=hit.hit;S.matchCode=hit;return showSheet('wrong');}
+  if(hit){S.match=hit.hit;log('The code belongs to the asset being updated');
+    if(hit.kind==='asset_id'){S.phase='result';return showSheet('noread');}
+    setHint('Right asset. Reading the label…','ok');return startReading(hit.value,'compare');}
+  if(!real.length){S.phase='aim';return;}
+  startReading(real[0].value,'compare');
+}
+function auditHit(hit,real){
+  S.done=new Set([...S.done,...S.codes.map(c=>c.value)]);S.phase='aim';
+  if(hit&&AUD.includes(hit.hit.a.asset_id)){
+    const a=hit.hit.a,was=S.audit.has(a.asset_id);S.audit.add(a.asset_id);
+    setHint(was?`Already ticked: ${esc(a.asset_name)}`:`✓ Ticked ${esc(a.asset_name)} · ${S.audit.size} of ${AUD.length}`,'ok');log(was?'Already ticked':`Ticked ${a.asset_id}`);
+  }else if(hit){S.auditOther.push({v:hit.value,name:hit.hit.a.asset_name,note:`Recorded at ${where(hit.hit.a)}`});setHint(`${esc(hit.hit.a.asset_name)} isn't on this room's list. Noted for the end.`,'warn');}
+  else{S.auditOther.push({v:real[0]?.value||'',name:'Unknown code',note:'Not in AssetHub. Add it after the audit'});setHint('That code isn\'t in AssetHub. Noted for the end.','warn');}
+  $('#purpose').innerHTML=purpose();const n=$('#audn');if(n)n.textContent=`List ${S.audit.size}/${AUD.length}`;
+}
+function serialPick(real){
+  const cand=real.filter(c=>c.kind==='candidate');
+  if(!cand.length){S.phase='aim';setHint(real.length?'That\'s an asset tag, not a serial. Point at the maker\'s S/N barcode':'No serial-like code here. Point at the S/N barcode','warn');return;}
+  if(cand.length===1)return fillSerial(cand[0].value);
+  const rank=c=>guess(c.value)==='Serial?'?0:1;
+  S.phase='result';S.cand=cand.slice().sort((a,b)=>rank(a)-rank(b));showSheet('pick');
+}
+function fillSerial(v){
+  log(`Filled the Serial field with ${v}`);clearT();
+  page('New device','Done',`<label class="fld"><span>Name <em>required</em></span><input value="" placeholder="e.g. Galaxy A15"></label>
+    <label class="fld"><span>Serial number <i class="src ok">${ic('check')}From the barcode</i></span><input value="${esc(v)}"></label>
+    <p class="simnote">This stands in for the 2.11 form the barcode button was tapped from.</p>`,{kind:'stub'});
+  toast('Serial filled from the barcode');
+}
+
+/* ---------- proposal → what the UI shows ---------- */
+const P=k=>S.prop?.fields?.[k];
+const bcMatch=v=>v&&S.codes.some(c=>nid(c.value)===nid(v));
+function srcTag(it,v){
+  if(!it)return'';
+  if(bcMatch(v||it.value))return`<i class="src ok">${ic('check')}Matches the barcode</i>`;
+  if(it.status==='inferred')return'<i class="src chk">Guessed</i>';
+  return'<i class="src">From the label</i>';
+}
+const quote=it=>it?.evidence?`<small class="quote">“${esc(it.evidence.split('\n').join(' · '))}”</small>`:'';
+function proposalType(){
+  if(S.typeSel)return S.typeSel;
+  const cat=P('category')?.value;return typeFor(cat);
+}
+function typeSuggestion(){
+  const sug=(S.prop?.suggestions?.category||[])[0];if(!sug)return null;
+  return{type:typeFor(sug.value),value:sug.value,evidence:sug.evidence};
+}
+/* Split the parser's identifiers and attributes into the type's own fields and "Other details" */
+function mapDetails(type){
+  const want=TYPES[type]?.fields||[],out={},other=[],used=new Set();
+  const serial=nid(P('serial')?.value);
+  for(const i of S.prop.identifiers){
+    if(i.type==='service_tag'&&nid(i.value)===serial)continue;
+    if(i.type==='imei'&&want.includes('imei')&&!out.imei){out.imei=i;used.add(nid(i.value));continue;}
+    if(i.type==='hostname'&&want.includes('hostname')){out.hostname=i;continue;}
+    other.push({label:REC.ID_LABELS[i.type]||i.type.replace(/_/g,' '),value:i.value,evidence:i.evidence,status:i.status,useful:['imei','imei2','mac','service_tag','part_number'].includes(i.type)});used.add(nid(i.value));
+  }
+  for(const a of S.prop.attributes){
+    const f=ATTR2F[a.key];
+    if(f&&want.includes(f)&&!out[f]){out[f]=a;continue;}
+    // fromOcr keeps "IMEI 1: …" as a plain detail too; hide repeats of an identifier already shown.
+    if(used.has(nid(a.value))||nid(a.value)===serial)continue;
+    other.push({label:a.label||a.key,value:a.value,evidence:a.evidence,status:a.status});
+  }
+  for(const k of ['manufacturer','secondary_model']){const it=P(k);if(it?.value)other.push({label:k==='manufacturer'?'Manufacturer':'Other model code',value:it.value,evidence:it.evidence,status:it.status});}
+  // The local parser and the AI can name one label line differently (Input / input_rating); show it once. Web addresses are not asset details.
+  const seen=new Set(),kept=[];
+  for(const o of other){const k=nid(o.value);if(seen.has(k)||/^(https?:\/\/|www\.)/i.test(o.value))continue;seen.add(k);kept.push(o);}
+  return{fields:out,other:kept};
+}
+function conflictBlock(where){
+  const all=S.prop?.conflicts||[];
+  if(where==='sh'&&all.length&&all.every(c=>c.resolved)&&!S.showPicked)
+    return`<div class="picked">${ic('check')}<span>You picked ${all.map(c=>esc((c.id.startsWith('attr:')?(c.options[0].label||c.label):c.label.replace(/_/g,' '))+' '+S.res[c.id])).join(' · ')}</span><button class="btn ghost" data-act="repick">Change</button></div>`;
+  const cs=all.filter(c=>where==='sh'||!c.resolved);if(!cs.length)return'';
+  return cs.map(c=>{const name=c.id.startsWith('attr:')?(c.options[0].label||c.label.replace(/_/g,' ')):({model:'model',brand:'brand',serial:'serial',category:'type',secondary_model:'model code'}[c.label]||c.label.replace(/_/g,' '));
+    const sel=S.res[c.id]||(c.options.find(o=>o.status==='supported')||c.options[0]).value;
+    return`<fieldset class="conf${c.resolved?' done':''}"><legend>${ic(c.resolved?'check':'alert')}${c.resolved?`${esc(name[0].toUpperCase()+name.slice(1))}: you picked`:`Which ${esc(name)} is right?`}</legend>
+      ${c.options.map(o=>`<label><input type="radio" name="cf_${where}_${esc(c.id)}" data-conf="${esc(c.id)}" value="${esc(o.value)}" ${c.resolved&&nid(o.value)===nid(sel)?'checked':''}><span><b>${esc(o.value)}</b><small>From “${esc(o.evidence)}”${o.origin==='ai'?' · AI\'s reading':''}</small></span></label>`).join('')}</fieldset>`;}).join('');
+}
+
+/* ---------- sheets ---------- */
+const head=(tone,icon,h,p)=>`<div class="sh-head ${tone}"><span class="hic">${icon==='spin'?'<span class="spin"></span>':ic(icon)}</span><div><h2 id="shH" tabindex="-1">${h}</h2>${p?`<p>${p}</p>`:''}</div></div>`;
+const acts=h=>`<div class="sh-acts">${h}</div>`;
+const card=a=>`<div class="acard"><b>${esc(a.asset_name)}</b><span>${a.asset_id} · ${esc(a.category)}</span><dl><div><dt>Holder</dt><dd>${esc(a.holder||'—')}</dd></div><div><dt>Where</dt><dd>${esc(where(a))}</dd></div><div><dt>Status</dt><dd><span class="st">${esc(a.status)}</span></dd></div></dl></div>`;
+function preview(){
+  if(!S.prop)return'<div class="skel" aria-hidden="true"><i></i><i></i><i></i></div>';
+  const type=proposalType(),sug=typeSuggestion(),rows=[];
+  rows.push(`<div class="${type?'':'chk'}"><dt>Type</dt><dd>${type?esc(TYPES[type].tab+' · '+TYPES[type].label)+(P('category')?.status==='inferred'?' <i class="src chk">Guessed</i>':''):sug?`Not sure <i class="src chk">AI suggests ${esc(sug.value)}</i>`:'Not sure'}</dd></div>`);
+  for(const k of ['brand','model','serial']){const open=(S.prop.conflicts||[]).some(c=>!c.resolved&&c.id==='field:'+k);if(open){rows.push(`<div class="chk"><dt>${{brand:'Brand',model:'Model',serial:'Serial'}[k]}</dt><dd>Pick above</dd></div>`);continue;}
+    const it=P(k)||(k==='serial'&&S.phase==='reading'&&S.read?.code&&guess(S.read.code)==='Serial?'?{value:S.read.code,status:'supported'}:null);rows.push(`<div class="${it?.status==='inferred'?'chk':''}"><dt>${{brand:'Brand',model:'Model',serial:'Serial'}[k]}</dt><dd>${it?esc(it.value)+' '+srcTag(it):`<span class="miss">${S.phase==='reading'&&S.read?.steps.fields!=='done'?'Still checking…':'Not on the label'}</span>`}</dd></div>`);}
+  const more=type?mapDetails(type):mapDetails(null),n=Object.keys(more.fields).length+more.other.length;
+  return`<dl class="pv">${rows.join('')}</dl>${n?`<p class="more">+ ${n} more detail${n>1?'s':''} from the label</p>`:''}`;
+}
+const SH={
+  found(){
+    const{a,by}=S.match,c=S.matchCode,off=S.net==='offline';
+    const extra=!a.serial&&S.codes.find(x=>x.kind==='candidate'&&!x.hit&&guess(x.value)==='Serial?');
+    return head('ok','check',`Found by ${esc(by)}`,`${esc(c.assetId||c.value)}${off?' · from this phone\'s copy, updated 10:42':''}`)+card(a)
+      +(extra?`<p class="note">${ic('alert')}<span>The label has another code, <b>${esc(extra.value)}</b>, and this record has no serial yet.</span></p>`:'')
+      +acts(`<button class="btn pri" data-act="open">Open ${esc(a.asset_name)}</button>`
+        +(extra?`<button class="btn" data-act="addserial" data-v="${esc(extra.value)}">Save ${esc(extra.value)} as the serial</button>`:'')
+        +(c.kind!=='asset_id'?`<button class="btn" data-act="compare">Compare the label with the record</button>`:'')
+        +`<button class="btn ghost" data-act="next">Scan next</button>`);
+  },
+  reading(){
+    const r=S.read,st=r.steps,L={codes:'Codes',text:'Reading the text',fields:'Checking with AI',check:'Looking for it in AssetHub'};
+    const note={codes:'On this phone',text:st.text==='done'?`${r.lines} lines`:'',fields:st.fields==='done'?'Every value quoted':'',check:''};
+    const why=r.then==='compare'?'To compare with the record':r.code?`Code ${esc(r.code)} isn't in AssetHub yet`:'No code found, so reading the text';
+    return head('info','spin','Reading the label…',`${why}. Usually ${S.net==='slow'?'about 15':'4 to 6'} seconds.`)
+      +`<ol class="steps" aria-label="Progress">${Object.keys(L).map(k=>`<li class="${st[k]}"><span class="dot">${st[k]==='done'?ic('check'):''}</span>${L[k]}<small>${note[k]}</small></li>`).join('')}</ol>`
+      +preview()+acts(`<button class="btn ghost" data-act="manual">Stop and fill in by hand</button>`);
+  },
+  decide(){
+    const p=S.prop,f=k=>p.fields[k]?.value||'',type=proposalType();
+    const diff=S.matches.filter(m=>m.kind==='different_unit'),sim=S.matches.filter(m=>m.kind==='similar'),cands=[...diff,...sim];
+    const name=[f('brand'),f('model')].filter(Boolean).join(' ')||'this';
+    if(p.hasUnresolved)return head('warn','alert','Pick the right value first',`The label gives two answers for ${p.conflicts.filter(c=>!c.resolved).map(c=>c.id.startsWith('attr:')?(c.options[0].label||c.label):c.label.replace(/_/g,' ')).join(' and ')}. AssetHub checks for matches once you pick.`)+conflictBlock('sh')+preview()+acts(`<button class="btn ghost" data-act="next">Scan next</button>`);
+    const h=diff.length?head('warn','alert','Known model, new serial',`${diff.length} ${esc(name)} ${diff.length>1?'are':'is'} registered, none with serial ${esc(f('serial')||'—')}.`)
+      :sim.length?head('warn','alert','Might already be in AssetHub',`${sim.length} similar asset${sim.length>1?'s':''}. Check before adding.`)
+      :head('add','plus','Not in AssetHub yet','Read from the label. Check anything marked before saving.');
+    const list=S.showC?cands.map(m=>`<button class="arow" data-act="pick" data-id="${m.asset.asset_id}"><span class="t"><b>${esc(m.asset.asset_name)}</b><span>${esc(m.asset.serial||'No serial')} · ${esc(where(m.asset))}</span><span class="rs">${m.reasons.map(r=>`<i class="src">${PLAIN[r]||r}</i>`).join('')}${m.conflicts.includes('serial')?'<i class="src chk">Different serial</i>':''}</span></span>${ic('chev')}</button>`).join(''):'';
+    return h+conflictBlock('sh')+preview()+list
+      +acts(`<button class="btn pri" data-act="new">Add as a new ${esc(type?TYPES[type].noun:'asset')}</button>`
+        +(cands.length&&!S.showC?`<button class="btn" data-act="showc">${cands.length>1?`It's one of these ${cands.length}`:`It's ${esc(cands[0].asset.asset_name)}`}</button>`:'')
+        +(!cands.length?`<button class="btn" data-act="already">It's already in AssetHub</button>`:'')
+        +`<button class="btn ghost" data-act="next">Scan next</button>`);
+  },
+  fail(){return head('bad','alert','Couldn\'t read this label','The photo is too blurry for codes or text. Nothing was saved.')
+      +`<ul class="tips"><li>Move closer so the label fills the frame</li><li>Tap the label on the screen to focus</li><li>Turn on the light if it's dim</li></ul>`
+      +acts(`<button class="btn pri" data-act="retry">Try again</button><button class="btn" data-act="type">Type the code</button><button class="btn ghost" data-act="manual">Fill in by hand, keep the photo</button>`);},
+  queued(){return head('info','off','Saved to read later','You\'re offline. Codes still work, but reading a label needs a connection. The photo will be read when you\'re back online, and you\'ll get a notice.')
+      +acts(`<button class="btn pri" data-act="next">Scan next</button><button class="btn" data-act="manual">Fill in by hand now</button>`);},
+  wrong(){const a=S.match.a;return head('warn','alert','This is a different asset',`You're updating Dell Latitude 3420. This code belongs to ${esc(a.asset_name)}.`)+card(a)
+      +acts(`<button class="btn pri" data-act="next">Scan again</button><button class="btn" data-act="open">Open ${esc(a.asset_name)} instead</button><button class="btn ghost" data-act="close">Stop updating</button>`);},
+  noread(){return head('ok','check','Right asset','The asset tag only identifies it. To update the details, photograph the maker\'s label, usually underneath.')
+      +acts(`<button class="btn pri" data-act="next">Photograph the maker's label</button><button class="btn ghost" data-act="close">Stop updating</button>`);},
+  pick(){const sk=S.codes.filter(c=>c.kind==='link'||c.kind==='product_code').length;
+    return head('info','scan','Which code is the serial?',`${S.cand.length} codes could be. Check which one is printed next to S/N or Serial.${sk?` ${sk} other code${sk>1?'s were':' was'} skipped.`:''}`)
+      +S.cand.map((c,i)=>`<button class="arow" data-act="fill" data-v="${esc(c.value)}"><span class="t"><code>${esc(c.value)}</code><span>${esc(c.format)} · ${{'IMEI?':'Looks like an IMEI','MAC address?':'Looks like a MAC address','Serial?':'Could be a serial'}[guess(c.value)]}</span></span>${ic('chev')}</button>`).join('')
+      +acts(`<button class="btn ghost" data-act="next">Scan again</button>`);},
+  saved(){return head('ok','check',`Added ${esc(S.saved.name)}`,`Saved on this phone. It uploads to AssetHub by itself.${S.saved.part?` Linked to ${esc(S.saved.part)}.`:''}`)
+      +acts(`<button class="btn pri" data-act="next">Scan next</button>${S.saved.part?'':`<button class="btn" data-act="part">${ic('link')}Add a part of this</button>`}<button class="btn ghost" data-act="opennew">Open ${esc(S.saved.name)}</button>`);},
+  type(){return head('info','kbd','Type the code','Asset tag, serial, IMEI or MAC address.')
+      +`<form data-form="typed" novalidate><label class="fld" id="tf"><span>Code</span><input id="tcode" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" aria-describedby="terr"></label><p id="terr" class="err" role="alert"></p>
+      <p class="simnote">Try JCP-LAP-0011, 7HX2Q53, 50-91-E3-2A-7C-10 or 12345</p>
+      <div class="sh-acts"><button class="btn pri">Find</button><button type="button" class="btn ghost" data-act="next">Back to the camera</button></div></form>`;},
+  typedNew(){return head('add','plus',`${esc(S.typed)} isn't in AssetHub`,'Check the code, or add the asset now and photograph its label later.')
+      +acts(`<button class="btn pri" data-act="addtyped">Add as new with this serial</button><button class="btn" data-act="type">Type it again</button><button class="btn ghost" data-act="next">Back to the camera</button>`);},
+  search(){return head('info','search','Find it in AssetHub','Pick the asset this label belongs to.')
+      +`<label class="fld"><span class="sr">Search</span><input id="sq" placeholder="Name, serial or tag" autocomplete="off"></label><div id="sres">${searchRows('')}</div>`+acts(`<button class="btn ghost" data-act="back">Back</button>`);},
+  audlist(){const n=S.audit.size;
+    return head('info','list','JC Print Sales audit',`${n} of ${AUD.length} found`)
+      +AUD.map(id=>{const a=byId(id),ok=S.audit.has(id);return`<div class="arow"><span class="t"><b>${esc(a.asset_name)}</b><span>${a.asset_id}</span></span>${ok?`<span class="tick">${ic('check')}<span class="sr">Found</span></span>`:'<span class="miss">Not yet</span>'}</div>`;}).join('')
+      +(S.auditOther.length?`<h3 class="subh">Not on this list · ${S.auditOther.length}</h3>`+S.auditOther.map(o=>`<div class="arow"><span class="t"><b>${esc(o.name)}</b><span>${esc(o.v)} · ${esc(o.note)}</span></span></div>`).join(''):'')
+      +acts(`<button class="btn pri" data-act="finish">Finish audit</button><button class="btn ghost" data-act="next">Keep scanning</button>`)
+      +(n<AUD.length?`<p class="hintx" style="justify-content:center">Finishing marks the ${AUD.length-n} not found as Missing. You can undo.</p>`:'');},
+};
+const searchRows=q=>REG.filter(a=>!q||tok(a.asset_name+' '+a.serial+' '+a.asset_id).includes(tok(q))).slice(0,5).map(a=>`<button class="arow" data-act="pick" data-id="${a.asset_id}"><span class="t"><b>${esc(a.asset_name)}</b><span>${a.asset_id} · ${esc(a.serial||'no serial')}</span></span>${ic('chev')}</button>`).join('')||'<p class="hintx">No match. Check the spelling, or add it as new.</p>';
+function showSheet(kind){
+  const el=$('#sheet'),changed=S.sheet!==kind,y=el.scrollTop;S.sheet=kind;
+  el.hidden=false;el.innerHTML='<div class="grab" aria-hidden="true"></div>'+SH[kind]();
+  $('#screen').classList.add('has-sheet');$('#scene')?.classList.add('frozen');$('.cbar')?.setAttribute('inert','');
+  if(changed){el.classList.remove('in');void el.offsetWidth;el.classList.add('in');el.scrollTop=0;(kind==='type'?$('#tcode'):$('#shH'))?.focus({preventScroll:true});}
+  else el.scrollTop=y;
+}
+
+/* ---------- full pages ---------- */
+function page(title,save,body,{kind,sub=''}={}){
+  S.prevSheet=S.sheet==='reading'?S.readFrom:S.sheet;closeSheet();S.page=kind;
+  $('#pagewrap').innerHTML=`<div class="page" role="dialog" aria-modal="true" aria-labelledby="pgH">
+    <div class="pbar"><button class="tbtn" data-act="cancelpage">Cancel</button><h2 id="pgH" tabindex="-1">${title}<small id="pgsub">${sub}</small></h2><button class="tbtn pri" data-act="save" id="pgsave">${save}</button></div>
+    <div class="pbody">${body}</div></div>`;
+  $('#cam').setAttribute('inert','');$('#pgH').focus({preventScroll:true});
+}
+function closePage(){$('#pagewrap').innerHTML='';S.page=null;$('#cam').removeAttribute('inert');}
+function fld(key,label,it,{req,note,ph}={}){
+  const id='f_'+key,v=it?.value||'';
+  return`<label class="fld ${it?.status==='inferred'?'chk':''}" id="w_${id}"><span>${label}${req?' <em>required</em>':''}${srcTag(it,v)}</span>
+    <input id="${id}" data-k="${key}" value="${esc(v)}" placeholder="${esc(ph||'')}" ${req?`aria-describedby="${id}_e"`:''}>
+    ${it?.status==='inferred'?`<small class="ev">${ic('alert')}<span>Guessed from “${esc(it.evidence)}”. Check it.</span></small>`:quote(it)}
+    ${req?`<small class="err" id="${id}_e" role="alert"></small>`:''}${note?`<small class="hintx">${esc(note)}</small>`:''}</label>`;
+}
+function typeRow(){
+  const t=proposalType(),sug=typeSuggestion();
+  return`<div class="catrow" id="typerow"><span>Type</span>${t?`<button class="chip" type="button" data-act="cat">${esc(TYPES[t].tab+' · '+TYPES[t].label)} ${ic('chev')}</button>`
+    :`<span class="typepick"><button class="chip warnchip" type="button" data-act="cat">Pick a type ${ic('chev')}</button>${sug?`<button class="chip" type="button" data-act="usesug" data-t="${sug.type||'network'}">Use ${esc(TYPES[sug.type||'network'].tab+' · '+TYPES[sug.type||'network'].label)}</button>`:''}</span>`}</div>
+    ${!t&&sug?`<p class="hintx" style="margin:-8px 0 12px">AI guessed ${esc(sug.value)} from “${esc(sug.evidence)}”. Guesses aren't filled in for you.</p>`:''}`;
+}
+function formBody(){
+  const t=proposalType(),m=mapDetails(t),f=k=>P(k);
+  const nm=[f('brand')?.value,f('model')?.value].filter(Boolean).join(' ');
+  return`${S.part?`<p class="linkn">${ic('link')}<span>Will be linked to <b>${esc(S.part.name)}</b></span></p>`:''}
+    ${typeRow()}
+    ${fld('name','Name',nm?{value:nm,status:'supported'}:null,{req:true,ph:'e.g. Galaxy A15 (Sales)'}).replace(/<i class="src">From the label<\/i>/,'<i class="src">Brand + model</i>').replace(/<small class="quote">.*?<\/small>/,'')}
+    ${conflictBlock('pg')}
+    ${fld('brand','Brand',f('brand'))}${fld('model','Model',f('model'))}${fld('serial','Serial number',f('serial'),{note:f('serial')?'':'No serial printed on the label'})}
+    ${(TYPES[t]?.fields||[]).map(k=>fld(k,FLABEL[k],m.fields[k])).join('')}
+    ${m.other.length?`<h3>Other details from the label · ${m.other.length}</h3><p class="sub">Kept with the asset as text. Remove any you don't want.</p>
+      <ul class="otherl">${m.other.map((o,i)=>`<li><span><b>${esc(o.label)}</b>${esc(o.value)}${o.status==='inferred'?' <i class="src chk">Guessed</i>':''}</span><button type="button" class="xbtn" data-act="rmother" data-i="${i}" aria-label="Remove ${esc(o.label)}">${ic('x')}</button></li>`).join('')}</ul>`:''}
+    <h3>Where it is</h3>${fld('place','Site and area',{value:'KitaPrint · Warehouse'},{note:'Same as your last scan'}).replace(/<i class="src">From the label<\/i>/,'').replace(/<small class="quote">.*?<\/small>/,'')}
+    ${fld('holder','Holder',null,{ph:'Unassigned'})}
+    ${S.photos.length?`<p class="photo">${ic('img')}Label photo attached</p>`:''}`;
+}
+function openForm(){
+  clearT();S.removed=new Set();
+  const t=proposalType();page(`New ${t?TYPES[t].noun:'asset'}`,'Save',formBody(),{kind:'form'});
+  log('Opened the new-asset form from the consolidated proposal');
+}
+function refreshForm(){const b=$('.page .pbody'),y=b.scrollTop;const keep={};$$('.page input[data-k]').forEach(i=>keep[i.dataset.k]=i.value);b.innerHTML=formBody();
+  Object.entries(keep).forEach(([k,v])=>{const i=$(`.page input[data-k="${k}"]`);if(i&&!['brand','model'].includes(k))i.value=v;});b.scrollTop=y;
+  const t=proposalType();$('#pgH').firstChild.textContent=`New ${t?TYPES[t].noun:'asset'}`;}
+function saveForm(){
+  const name=$('#f_name').value.trim();
+  if(S.prop?.hasUnresolved){toast('Pick the right value first');$('.page .conf input')?.focus();return;}
+  if(!proposalType()){toast('Pick a type first');$('#typerow .chip').focus();return;}
+  if(!name){$('#w_f_name').classList.add('bad');$('#f_name_e').textContent='Give it a name, for example the brand and model.';$('#f_name').focus();return;}
+  const part=S.part?.name;closePage();clearBoxes();S.saved={name,part};S.part=null;$('#purpose').innerHTML=purpose();
+  log(`Saved "${name}" on this phone${part?`, linked to ${part}`:''}. Sends in the background`);
+  S.phase='result';showSheet('saved');
+}
+function parseSpec(text){const o={};String(text||'').split('\n').forEach(l=>{const m=l.match(/^([^:]+):\s*(.+)$/);if(m)o[m[1].trim()]=m[2].trim();});return o;}
+function openCompare(a){
+  clearT();S.cmpA=a;const t=typeFor(a.category)||'laptop',m=mapDetails(t),spec=parseSpec(a.specifications);
+  const recF={};Object.entries(spec).forEach(([k,v])=>{const f=REC2F[k.toLowerCase()];if(f)recF[f]=v;});
+  const rows=[];
+  const add=(key,label,cur,it,on=true)=>{if(!it?.value)return;const lab=it.value;rows.push({key,label,cur:cur||'',lab,it,on,kind:!cur?'blank':nid(cur)===nid(lab)?'same':'diff'});};
+  add('brand','Brand',a.brand,P('brand'));add('model','Model',a.model,P('model'));add('serial','Serial number',a.serial,P('serial'));
+  (TYPES[t]?.fields||[]).forEach(k=>add(k,FLABEL[k],recF[k],m.fields[k]));
+  m.other.forEach(o=>add('o:'+o.label,o.label,spec[o.label],o,!!o.useful));
+  const guard=a.brand&&P('brand')&&tok(a.brand)!==tok(P('brand').value);
+  const row=r=>`<div class="diff"><div class="k">${esc(r.label)}${r.it.status==='inferred'?' <i class="src chk">Guessed</i>':''}</div>
+    ${r.kind==='diff'?`<div class="vals"><div><small>In the record</small>${esc(r.cur)}</div><div><small>On the label</small>${esc(r.lab)}</div></div>`:`<div class="vals one"><div><small>On the label</small>${esc(r.lab)}</div></div>`}
+    ${quote(r.it)}${r.key==='serial'&&r.kind==='diff'?`<p class="warnx">${ic('alert')}<span>A different serial usually means a different unit.</span></p>`:''}
+    <label class="sw"><span>${r.kind==='diff'?'Use the label\'s value':'Add to the record'}</span><input type="checkbox" role="switch" data-k="${esc(r.key)}" ${r.kind==='blank'&&r.on?'checked':''}></label></div>`;
+  const diff=rows.filter(r=>r.kind==='diff'),blank=rows.filter(r=>r.kind==='blank'),same=rows.filter(r=>r.kind==='same');S.cmpRows=rows;
+  page('Update from label','Save',`
+    <div class="astrip"><b>${esc(a.asset_name)}</b><span>${a.asset_id} · ${esc(a.holder||'—')} · ${esc(where(a))}</span></div>
+    ${guard?`<div class="guard" role="alert">${ic('alert')}<div><b>This label may be from a different device</b><p>The label says ${esc(P('brand').value)} ${esc(P('model')?.value||'')}, but this asset is ${esc(a.brand)} ${esc(a.model)}.</p><label class="cbx"><input type="checkbox" data-guard> It's the same device. I've checked.</label></div></div>`:''}
+    ${conflictBlock('cmp')}
+    ${diff.length?`<h3>Different on the label · ${diff.length}</h3><p class="sub">Labels show the device as it left the factory. If a part was upgraded later, keep the record's value.</p>${diff.map(row).join('')}`:''}
+    ${blank.filter(r=>r.on).length?`<h3>Missing from the record · ${blank.filter(r=>r.on).length}</h3>${blank.filter(r=>r.on).map(row).join('')}`:''}
+    ${blank.filter(r=>!r.on).length?`<h3>Other details on the label · ${blank.filter(r=>!r.on).length}</h3><p class="sub">Off unless you need them.</p>${blank.filter(r=>!r.on).map(row).join('')}`:''}
+    ${same.length?`<details class="same"><summary>Same on both · ${same.length}</summary><p>${same.map(r=>`${esc(r.label)}: ${esc(r.lab)}`).join('<br>')}</p></details>`:''}
+    <p class="photo">${ic('img')}The label photo is added to this asset's photos.</p>`,{kind:'compare'});
+  log(`Compared the label with ${a.asset_id}: ${diff.length} different, ${blank.length} missing, ${same.length} the same`);
+  cmpCount();
+}
+function cmpCount(){const n=$$('.page [data-k]:checked').length,g=$('.page [data-guard]');$('#pgsub').textContent=n?`${n} change${n>1?'s':''} picked`:'Only the photo will be added';$('#pgsave').disabled=!!(g&&!g.checked);}
+function saveCompare(){
+  const a=S.cmpA,before={...a},ks=$$('.page [data-k]:checked').map(i=>i.dataset.k),spec=parseSpec(a.specifications);
+  for(const k of ks){const r=S.cmpRows.find(x=>x.key===k);if(!r)continue;
+    if(['brand','model','serial'].includes(k))a[k]=r.lab;else{const lbl=k.startsWith('o:')?k.slice(2):FLABEL[k];spec[lbl]=r.lab;}}
+  a.specifications=Object.entries(spec).map(([k,v])=>`${k}: ${v}`).join('\n');
+  closePage();log(`Saved ${ks.length} change${ks.length!==1?'s':''} to ${a.asset_id}${ks.length?` (${ks.map(k=>k.replace(/^o:/,'')).join(', ')})`:''} and added the photo`);
+  const undo=()=>{Object.assign(a,before);log('Undid the update');};
+  if(S.mode==='update'){closeScanner(ks.length?`Back on ${a.asset_name}, with ${ks.length} change${ks.length!==1?'s':''} saved.`:`Back on ${a.asset_name}. Only the label photo was added.`);toast(ks.length?`Updated ${esc(a.asset_name)}`:`Label photo added`,{undo});return;}
+  S.done=new Set([...S.done,...S.codes.map(c=>c.value)]);clearBoxes();aim('Point at the next item');
+  toast(ks.length?`Updated ${esc(a.asset_name)}: ${ks.length} change${ks.length!==1?'s':''}`:`Label photo added to ${esc(a.asset_name)}`,{undo});
+}
+function closeScanner(msg){
+  clearT();closeSheet();closePage();S.closed=true;
+  $('#pagewrap').innerHTML=`<div class="closed"><h2 tabindex="-1" id="clH">Scanner closed</h2><p>${msg||`In the app you'd be back where you opened it: ${esc(MODES[S.mode].from)}.`}</p><button class="btn pri" data-act="reopen">Open the scanner again</button></div>`;
+  $('#clH').focus();log('Closed the scanner');
+}
+
+/* ---------- actions ---------- */
+const ACT={
+  close:()=>S.mode==='audit'&&S.audit.size?showSheet('audlist'):closeScanner(),
+  reopen:()=>start(),
+  torch:b=>{S.torch=!S.torch;b.setAttribute('aria-pressed',S.torch);$('#scene').classList.toggle('lit',S.torch);log(`Light ${S.torch?'on':'off'}`);},
+  shoot:()=>photo(),gallery:()=>photo('gallery'),
+  retrycam:()=>{log('Asked for the camera again: still blocked');toast('Still blocked. Allow the camera beside the web address.');},
+  type:()=>{clearT();showSheet('type');},
+  next:()=>{closeSheet();S.done=new Set([...S.done,...S.codes.map(c=>c.value)]);clearBoxes();S.showC=false;if(sc().blocked)return;aim(S.mode==='update'?'Point at the maker\'s label':'Point at the next item');},
+  back:()=>showSheet(S.backTo||'decide'),
+  open:()=>toast(`Opens ${esc(S.match.a.asset_name)} (the details page in the 2.11 mockup)`),
+  opennew:()=>toast(`Opens ${esc(S.saved.name)} (the details page in the 2.11 mockup)`),
+  compare:()=>S.prop?openCompare(S.match.a):startReading(S.matchCode.value,'compare'),
+  addserial:b=>{const a=S.match.a,v=b.dataset.v;a.serial=v;log(`Saved ${v} as the serial of ${a.asset_id}`);showSheet('found');
+    toast(`Serial saved to ${esc(a.asset_name)}`,{undo:()=>{a.serial='';log('Undid the serial');if(S.sheet==='found')showSheet('found');}});},
+  manual:()=>{log('Stopped reading. Filling in by hand');if(!S.prop){S.obs=null;S.prop=REC.consolidate([],{});}if(S.read?.code&&!S.prop.fields.serial)S.prop.fields.serial={value:S.read.code,evidence:'',status:'supported'};openForm();},
+  new:()=>openForm(),
+  already:()=>{S.backTo=S.sheet;showSheet('search');},
+  repick:()=>{S.showPicked=true;showSheet(S.sheet);},
+  showc:()=>{S.showC=true;S.backTo='decide';showSheet('decide');},
+  pick:b=>openCompare(byId(b.dataset.id)),
+  fill:b=>fillSerial(b.dataset.v),
+  addtyped:()=>{S.obs=null;S.prop=REC.consolidate([],{});S.prop.fields.serial={value:S.typed,evidence:'',status:'supported'};S.typeSel=null;openForm();},
+  retry:()=>{closeSheet();S.photos=[];tray();clearBoxes();aim('Hold steady, close to the label');},
+  part:()=>{S.part={name:S.saved.name};closeSheet();$('#purpose').innerHTML=purpose();clearBoxes();S.done=new Set([...S.done,...S.codes.map(c=>c.value)]);aim('Point at the part\'s label');log(`Next items will be linked to ${S.saved.name}`);},
+  audlist:()=>{clearT();showSheet('audlist');},
+  finish:()=>{const found=S.audit.size,miss=AUD.length-found;closeScanner(`Audit saved: ${found} found, ${miss} marked Missing${S.auditOther.length?`, ${S.auditOther.length} to sort out`:''}.`);toast('Audit saved',{undo:()=>log('Undid finishing the audit')});},
+  cat:()=>toast('Opens the type picker (2.11 mockup)'),
+  usesug:b=>{S.typeSel=b.dataset.t;refreshForm();log(`Type set from the AI suggestion: ${TYPES[S.typeSel].label}`);},
+  rmother:b=>{b.closest('li').remove();},
+  cancelpage:()=>{closePage();if(S.prevSheet)showSheet(S.prevSheet);else{clearBoxes();S.done=new Set([...S.done,...S.codes.map(c=>c.value)]);aim(S.mode==='update'?'Nothing changed. Scan the label again, or close':'Point at the next item');}},
+  save:()=>S.page==='form'?saveForm():S.page==='compare'?saveCompare():(closePage(),closeScanner('Back on the new device form, with the serial filled in.')),
+};
+$('#screen').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;ACT[b.dataset.act]?.(b);});
+$('#screen').addEventListener('change',e=>{
+  if(e.target.matches('.page [data-k],.page [data-guard]'))cmpCount();
+  if(e.target.dataset.conf){
+    S.res[e.target.dataset.conf]=e.target.value;propose(true);log(`Picked “${e.target.value}”. Matching ran again`);
+    if(S.page==='form')refreshForm();else if(S.page==='compare')openCompare(S.cmpA);
+    else{const id=S.matches.find(m=>m.kind==='identity');if(id){S.match={a:id.asset,by:'serial'};showSheet('found');}else showSheet('decide');}
+  }
+});
+$('#screen').addEventListener('input',e=>{
+  if(e.target.id==='sq')$('#sres').innerHTML=searchRows(e.target.value);
+  if(e.target.closest('.fld.chk'))e.target.closest('.fld').classList.remove('chk');
+  if(e.target.id==='f_name'){$('#w_f_name').classList.remove('bad');$('#f_name_e').textContent='';}
+});
+$('#screen').addEventListener('submit',e=>{
+  e.preventDefault();const v=$('#tcode').value.trim();
+  if(!v){$('#tf').classList.add('bad');$('#terr').textContent='Type a code first, or go back to the camera.';$('#tcode').focus();return;}
+  closeSheet();clearBoxes();S.done.delete(v);detect('typed',v);
+});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||e.target.closest?.('.panel,.simbar'))return;
+  if(S.page)return ACT.cancelpage();
+  if(S.sheet==='search')return ACT.back();
+  if(S.sheet&&S.sheet!=='reading')return ACT.next();
+});
+
+/* ---------- controls ---------- */
+$('#scs').innerHTML=Object.entries(SC).map(([k,o])=>`<label class="opt"><input type="radio" name="sc" value="${k}"><span><b>${o.t}</b><span>${o.d}</span></span></label>`).join('');
+$('#modes').innerHTML=Object.entries(MODES).map(([k,o])=>`<label><input type="radio" name="mode" value="${k}">${o.t}</label>`).join('');
+$('#nets').innerHTML=Object.entries(NETS).map(([k,o])=>`<label><input type="radio" name="net" value="${k}">${o}</label>`).join('');
+$('#q-sc').innerHTML=Object.entries(SC).map(([k,o])=>`<option value="${k}">${o.short}</option>`).join('');
+$('#q-mode').innerHTML=Object.entries(MODES).map(([k,o])=>`<option value="${k}">${o.s}</option>`).join('');
+$('#q-net').innerHTML=Object.entries(NETS).map(([k,o])=>`<option value="${k}">${o}</option>`).join('');
+function setOpt(name,value){if(name==='mode'&&S.mode!==value){S.audit=new Set();S.auditOther=[];S.part=null;}S[name]=value;start();}
+document.querySelector('.panel').addEventListener('change',e=>{const{name,value}=e.target;if(name)setOpt(name,value);});
+$('.simbar').addEventListener('change',e=>setOpt({'q-sc':'sc','q-mode':'mode','q-net':'net'}[e.target.id],e.target.value));
+function syncControls(){for(const k of['sc','mode','net']){$('#q-'+k).value=S[k];const r=document.querySelector(`.panel input[name="${k}"][value="${S[k]}"]`);if(r)r.checked=true;}}
+$('#restart').onclick=()=>{S.audit=new Set();S.auditOther=[];S.part=null;start();};
+
+/* ---------- boot: load the app's reader, dictionary and the QR writer ---------- */
+(async()=>{
+  const st=$('#engines');const line=(ok,txt)=>`<li class="${ok?'ok':'bad'}">${ok?'✓':'✗'} ${txt}</li>`;
+  const qr=new Promise(r=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js';s.onload=()=>r(!!window.QRCode);s.onerror=()=>r(false);document.head.append(s);setTimeout(()=>r(!!window.QRCode),5000);});
+  try{await ZXingWASM.prepareZXingModule({overrides:{locateFile:()=>new URL(BASE+'vendor/zxing-wasm/zxing_reader.wasm',location.href).href},fireImmediately:true});ZXOK=true;}catch(e){ZXOK=false;}
+  try{const d=await(await fetch(BASE+'data/input-knowledge.json')).json();ENGINE=AssetInput.createEngine(d);}catch(e){ENGINE=null;}
+  QROK=await qr;
+  st.innerHTML=line(ZXOK,'Barcode reader: public/vendor/zxing-wasm (the app\'s own)')+line(!!ENGINE,'Local dictionary: public/input-knowledge.json')+line(!!REC&&!!CODE&&!!GROUPS,'Parser: recognition-v27, code-scanner, asset-groups')+line(QROK,'QR printing: qrcodejs (as the app\'s tag labels)');
+  if(!ZXOK||!ENGINE)st.insertAdjacentHTML('beforeend','<li class="bad">Open this page over http from the repo root, e.g. <code>python -m http.server</code>, then /docs/mockups/scan/</li>');
+  start();
+})();
+</script>
+</body>
+</html>

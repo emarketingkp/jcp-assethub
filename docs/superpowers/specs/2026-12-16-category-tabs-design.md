@@ -1,6 +1,8 @@
 # AssetHub 2.11: category tabs, admin-customised fields, JCP theme
 
-**Status:** design and mockup. No app code until the mockup is approved.
+**Status (18 Dec 2026):** the owner approved desktop revision 4 on 18 Dec. The phone layout (last section) is built in the mockup but not yet reviewed by the owner. No app code has been written. Handed over: see `docs/HANDOVER.md`.
+
+`DEV-PRACTICES.md` and `ADMIN-CUSTOMIZATION.md`, mentioned below, are the owner's own rule files and aren't in this repository. Their rules are copied into `docs/HANDOVER.md` sections 4 to 6.
 **Mockup:** `docs/mockups/2.11-categories/index.html`
 
 ## Intent
@@ -235,3 +237,50 @@ Feedback: the folder drill-in was unconventional. Opening one record took four s
 - Removed: folder rows, the group-stats panel, the folder breadcrumb, and the save-summary popup.
 
 **Checked in the browser at 1366px:** every action above. At 800px, the panel overlays the list as a 420px drawer and the page doesn't overflow (785 ≤ 800).
+
+## Phone layout (18 Dec)
+The desktop design was approved, so the phone layout comes next. It applies at 600px wide and below, and was built without a review stop, as asked.
+
+**Research behind it:**
+- **Bottom bar:** Android's guidance and Material 3 put 3 to 5 top-level places in a bottom bar on phones. A drawer is harder to reach and is being phased out.
+- **Long-press:** on Android it starts multi-select with an action bar. On iOS it opens a context menu, and multi-select runs through a visible Select button.
+- **Gestures:** NN/g's research shows hidden gestures are often missed, so every gesture has a visible way to do the same thing.
+- **Forms:** longer forms belong on a full screen, not in a bottom sheet, because the keyboard covers the lower half.
+
+**Design:**
+- **Bottom bar:** Overview · Assets · **Scan** · More. Scan is the most frequent job on a phone, so it gets the yellow button in the thumb zone.
+- **Assets:**
+  - The category tabs become chips across the top.
+  - Search is full width, with menus for Group by, Status and Sort that open next to the chip you tap.
+  - There is one list. Group headers fold and stay on screen while scrolling.
+  - Each row shows the name, holder and model, plus a status dot.
+  - "Add device" is a floating button at the bottom right. It steps up while a toast is showing.
+- **Tap a row:** the details page slides over the list, with Back top-left, ⋯ top-right and **Edit** in a bottom bar. Back returns to the same scroll position in the list, and focus goes back to the row.
+- **Edit:** a full-screen form with **Cancel** left and **Save** right, where the keyboard can't cover them.
+  - Toasts show at the top while a form is open.
+  - Cancel returns to the details page, one level at a time. A new record returns to the list.
+  - ⚙ (admin) opens Customise and comes back to the unsaved form.
+- **Picking several:** long-press a row, or press **Select**. The header becomes "N selected" with Select all, and a dark bottom bar offers Status, Assign, Move and Delete. Each opens next to its button, and each is undoable.
+- **⋯ menu on a record:** 4 choices at most (Duplicate, Assign to, Set status, Delete). Delete is admin only.
+- **More:** the account with the role preview, connection details with the offline toggle, and for admins Customise fields and Settings. Settings has a "‹ More" back link.
+- **Customise fields on a phone:**
+  - Types appear as chips.
+  - Each row has a label, Required, show/hide and ⋯.
+  - Reorder with ⋯ Move up/down, since there's no dragging on a phone.
+  - Add fields is full screen with 2 columns and Cancel on the left.
+- **Scan:** full screen. A match opens that record's details page.
+- **Touch:** every control is at least 44px. The connection chip draws at 36px but its touch area is 44px.
+
+**Checks:**
+- **Widths:** at 360, 375, 390, 430 and 600px, every view stays within the width.
+- **Desktop:** rechecked at 1366px and unchanged.
+- **Accessibility:**
+  - Focus moves into a page when it opens and back to its row when it closes.
+  - The new controls have names and on/off states.
+  - Amber darkened from `#c2610c` to `#a85208`, because amber tags measured 3.7:1. Group counts now use the darker ink. The "—" for an empty value now meets 4.5:1.
+- **Long-press:** lifting the finger after a long-press no longer counts as a tap.
+
+**Not covered:**
+- No real phone was used, and no screen reader.
+- Swipe actions were left out on purpose, since the research says they are hard to discover.
+- In the test browser's hidden pane the slide-in animation can freeze, so screenshots may catch it mid-slide. It runs normally on a visible screen.
